@@ -173,7 +173,7 @@ function animate(now){
   camera.rotation.order='YXZ';camera.rotation.y=yaw;camera.rotation.x=pitch;
   if(atkCD>0)atkCD-=dt;if(hitCD>0)hitCD-=dt;
   if(slash>0){slash=Math.max(0,slash-.09*dt);knife.rotation.x=.35-Math.sin(slash*Math.PI)*1.4;knife.position.z=-.48-Math.sin(slash*Math.PI)*.25;}
-  if((stage===3||stage===4)&&Math.abs(Math.sin(yaw/2))>.8)return killPlayer();
+  if((stage===3||stage===4)&&Math.abs(Math.sin(yaw/2))>.95)return killPlayer();
   const spd=(stage>=3?.088:.075)*dt,fw=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw)),rt=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));
   let nx=camera.position.x,nz=camera.position.z,mv=false;
   if(keys['KeyW']){nx+=fw.x*spd;nz+=fw.z*spd;mv=true;}if(keys['KeyS']){nx-=fw.x*spd;nz-=fw.z*spd;mv=true;}
