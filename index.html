@@ -151,15 +151,15 @@ function buildArena(){
 function slashAtk(){
   if(atkCD>0||gameOver)return;atkCD=24;slash=1;playSfx(sfxHit,.45);
   if(ghost){
-    const d=ghost.position.distanceTo(camera.position),toG=new THREE.Vector3().subVectors(ghost.position,camera.position).normalize(),lk=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw)).normalize();
+    const d=ghost.position.distanceTo(camera.position),toG=new THREE.Vector3().subVectors(ghost.position,camera.position);toG.y=0;toG.normalize();const lk=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw)).normalize();
     if(d<3.5&&toG.dot(lk)>.4){
       gHP=Math.max(0,gHP-20);document.getElementById('g-txt').innerText=`怨靈血量：${gHP}`;document.getElementById('g-bar').style.width=`${gHP}%`;
-      ghost.position.addScaledVector(toG,2.2);ghost.material.color.setHex(0xff3333);setTimeout(()=>{if(ghost)ghost.material.color.setHex(0xffffff);},180);
+      ghost.position.addScaledVector(toG,2.0);ghost.position.x=Math.max(-6,Math.min(6,ghost.position.x));ghost.position.z=Math.max(-6,Math.min(6,ghost.position.z));ghost.position.y=1.25;
+      ghost.material.color.setHex(0xff3333);setTimeout(()=>{if(ghost)ghost.material.color.setHex(0xffffff);},180);
       if(gHP<=0){gameOver=true;sfxChase.pause();document.exitPointerLock();document.getElementById('hud').style.display='none';playSfx(sfxHit,1);go('end');document.getElementById('eh').innerText="【斬妖除魔・大獲全勝！】";document.getElementById('et').innerText=`太猛了 ${pName}！你在格鬥台上親手斬殺了怨靈！`;}
     }
   }
 }
-
 function killPlayer(){
   if(gameOver)return;gameOver=true;sfxIntro.pause();sfxChase.pause();document.exitPointerLock();document.getElementById('hud').style.display='none';document.getElementById('tint').style.background='rgba(180,0,0,0)';
   const txt="你跑太慢了 跑快點吧小子!",js=document.getElementById('jumpscare');document.getElementById('scare-msg').innerText=txt;js.style.display='flex';playSfx(sfxHit,1);speak(txt);
