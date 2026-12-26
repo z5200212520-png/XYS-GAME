@@ -3,227 +3,344 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>晚自習</title>
+<title>晚自習後 3D - 擬真恐怖版</title>
 <style>
   * { box-sizing: border-box; user-select: none; }
-  body, html { margin: 0; padding: 0; width: 100%; height: 100%; background: #000; color: #c8c8c8; font-family: "Noto Serif TC", "PMingLiU", serif; overflow: hidden; }
-  .page { position: fixed; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: center; padding: 28px; text-align: center; background: #000; }
-  .page.active { display: flex; }
-  h1 { color: #9e1414; letter-spacing: 0.45em; font-size: 2.3rem; font-weight: normal; margin-bottom: 18px; }
-  p { max-width: 500px; line-height: 2.1; color: #999; font-size: 1.05rem; margin: 10px 0; }
-  .red { color: #c41c1c; font-weight: bold; }
-  .small { font-size: 0.82rem; color: #555; margin-top: 24px; }
-  button { margin: 18px 8px 0; padding: 10px 28px; background: rgba(0,0,0,0.85); color: #bbb; border: 1px solid #3a3a3a; font-size: 0.98rem; letter-spacing: 0.25em; cursor: pointer; font-family: inherit; }
-  button:hover { border-color: #9e1414; color: #fff; background: rgba(158,20,20,0.28); }
-  input[type="text"] { background: transparent; border: none; border-bottom: 1px solid #444; color: #eee; padding: 8px 14px; font-size: 1.2rem; text-align: center; margin: 18px 0; outline: none; font-family: inherit; letter-spacing: 0.3em; }
-  label { margin-top: 16px; font-size: 0.9rem; color: #666; cursor: pointer; }
-  #room { position: fixed; inset: 0; background: #050506 url('OIG1.jfif') left bottom / 114% 114% no-repeat; }
-  .item { position: absolute; padding: 10px 16px; background: rgba(0,0,0,0.65); border: 1px solid rgba(255,255,255,0.22); color: #ccc; font-size: 0.92rem; letter-spacing: 0.2em; cursor: pointer; }
-  .item:hover { color: #fff; border-color: #c41c1c; background: rgba(120,0,0,0.45); }
-  #it-win { top: 30%; left: 9%; }
-  #it-board { top: 32%; left: 50%; transform: translateX(-50%); }
-  #it-desk { bottom: 16%; left: 13%; }
-  #it-door { top: 44%; right: 5%; }
-  #it-hide { top: 52%; left: 26%; display: none; }
-  #it-exit { top: 48%; left: 49%; transform: translateX(-50%); display: none; }
-  #shadow-mask { position: fixed; inset: 0; pointer-events: none; z-index: 5; background: radial-gradient(circle 155px at 50% 50%, transparent 0%, rgba(0,0,0,0.88) 70%, rgba(0,0,0,0.98) 100%); }
-  #hud { position: fixed; inset: 0; pointer-events: none; z-index: 10; display: flex; flex-direction: column; justify-content: space-between; padding: 20px; }
-  #hud-top { display: flex; justify-content: space-between; font-size: 0.85rem; color: #888; }
-  #mic-track { width: 100px; height: 4px; background: #141414; border: 1px solid #333; display: inline-block; margin-left: 8px; vertical-align: middle; }
-  #mic-level { width: 0%; height: 100%; background: #9e1414; }
-  #box { pointer-events: auto; align-self: center; width: 92%; max-width: 550px; background: rgba(5,5,6,0.95); border: 1px solid #331111; padding: 22px; text-align: center; display: none; }
-  #box-txt { color: #ddd; line-height: 2; font-size: 1.02rem; }
-  #box-opt { margin-top: 16px; display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; }
-  #scare { position: fixed; inset: 0; background: #000; z-index: 99; display: none; flex-direction: column; align-items: center; justify-content: center; }
-  #ghost-pic { width: 100vw; height: 82vh; object-fit: cover; animation: violent 0.05s infinite; }
-  @keyframes violent { 0%{transform:translate(8px,6px) scale(1.06)} 50%{transform:translate(-9px,-7px) scale(1.15)} 100%{transform:translate(-6px,7px) scale(1.06)} }
+  body, html { margin: 0; padding: 0; width: 100%; height: 100%; background: #020203; color: #ddd; font-family: "Noto Serif TC", serif; overflow: hidden; }
+  .screen { position: fixed; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: center; padding: 24px; text-align: center; background: #020203; z-index: 30; }
+  .screen.active { display: flex; }
+  h1 { color: #b31919; letter-spacing: 0.35em; font-size: 2.2rem; margin-bottom: 12px; text-shadow: 0 0 12px rgba(179,25,25,0.6); }
+  p { max-width: 520px; line-height: 1.9; color: #aaa; }
+  button { margin-top: 16px; padding: 12px 26px; background: transparent; color: #eee; border: 1px solid #555; font-size: 1rem; cursor: pointer; font-family: inherit; letter-spacing: 0.2em; }
+  button:hover { border-color: #b31919; background: rgba(179,25,25,0.3); }
+  input[type="text"] { background: #0a0a0c; border: 1px solid #444; color: #fff; padding: 10px; font-size: 1.1rem; text-align: center; margin-top: 10px; }
+  label { margin-top: 12px; color: #888; cursor: pointer; }
+  #hud { position: fixed; inset: 0; pointer-events: none; z-index: 10; display: none; }
+  #danger-tint { position: fixed; inset: 0; pointer-events: none; z-index: 9; background: rgba(180,0,0,0); }
+  #top-bar { position: absolute; top: 14px; left: 18px; right: 18px; display: flex; justify-content: space-between; font-size: 0.95rem; color: #999; }
+  #timer-box { color: #ff2222; font-size: 1.15rem; font-weight: bold; display: none; text-shadow: 0 0 10px #f00; }
+  #crosshair { position: absolute; top: 50%; left: 50%; width: 6px; height: 6px; background: rgba(255,255,255,0.5); border-radius: 50%; transform: translate(-50%, -50%); }
+  #prompt { position: absolute; top: 56%; left: 50%; transform: translateX(-50%); color: #ffcccc; font-size: 1rem; text-shadow: 0 0 6px #000; }
+  #dialog { position: absolute; bottom: 26px; left: 50%; transform: translateX(-50%); width: 88%; max-width: 620px; background: rgba(5,5,7,0.95); border: 1px solid #441111; padding: 16px 22px; text-align: center; display: none; color: #e0d0d0; }
+  #controls-tip { position: absolute; bottom: 10px; left: 16px; font-size: 0.8rem; color: #666; }
+  #lock-modal { position: fixed; inset: 0; background: rgba(0,0,0,0.92); z-index: 25; display: none; flex-direction: column; align-items: center; justify-content: center; }
+  .code-inputs { display: flex; gap: 10px; margin: 16px 0; }
+  .code-inputs input { width: 50px; height: 58px; font-size: 1.8rem; text-align: center; background: #0a0a0c; color: #fff; border: 1px solid #666; }
+  #subliminal { position: fixed; inset: 0; z-index: 45; display: none; background: #000 url('OIG2.jfif') center center / cover no-repeat; filter: contrast(1.5); pointer-events: none; }
+  #jumpscare { position: fixed; inset: 0; background: #000; z-index: 50; display: none; align-items: center; justify-content: center; flex-direction: column; }
+  #scare-pic { width: 100vw; height: 84vh; object-fit: cover; animation: violentShake 0.05s infinite; filter: contrast(1.25); }
+  @keyframes violentShake { 0%{transform:translate(10px,8px) scale(1.08)} 50%{transform:translate(-10px,-8px) scale(1.18)} 100%{transform:translate(8px,-8px) scale(1.08)} }
 </style>
+<script>
+  (function() {
+    var s = document.createElement('script');
+    s.src = ['https:/', 'cdnjs' + '.cloudflare' + '.com', 'ajax', 'libs', 'three.js', 'r128', 'three.min.js'].join('/');
+    document.head.appendChild(s);
+  })();
+</script>
 </head>
 <body>
-<div id="pg-warn" class="page active">
-  <h1>晚自習</h1>
-  <p>本作品包含突發巨響、左右聲道低語與閃光驚嚇。<br>建議在無人的安靜環境，戴上耳機遊玩。</p>
-  <label><input type="checkbox" id="chk-safe"> 降低閃光與音量（膽小模式）</label>
-  <button onclick="go('pg-sign')">我已了解</button>
-  <div class="small">畫面與音效由 AI 與程式合成</div>
+<div id="warn-screen" class="screen active">
+  <h1>晚自習後 3D</h1>
+  <p>警告：包含第一人稱 3D 黑暗追逐、潛意識鬼臉閃現、5 秒倒數與高分貝驚嚇。<br>操作：<b>W A S D</b> 移動｜<b>滑鼠</b>轉視角｜<b>E</b> 調查｜<b>F</b> 開關手電筒</p>
+  <label><input type="checkbox" id="reduce-flash"> 降低閃光與震動（膽小模式）</label>
+  <button onclick="goScreen('sign-screen')">我已了解</button>
 </div>
-<div id="pg-sign" class="page">
+<div id="sign-screen" class="screen">
   <h1>值日生簽到</h1>
-  <p>講桌上攤開著一本泛黃的點名簿，今晚的欄位還空著。<br>寫下你的名字。</p>
-  <input type="text" id="inp-name" placeholder="輸入名字" maxlength="8">
-  <button onclick="saveUser()">簽名</button>
+  <p>寫下你的名字，才能睜開眼。</p>
+  <input type="text" id="player-name" placeholder="輸入名字" maxlength="10">
+  <button onclick="saveName()">簽名並進入</button>
 </div>
-<div id="pg-test" class="page">
-  <h1>感官校準</h1>
-  <p>請先測試左右耳聲音是否正常。<br><span class="red">若允許麥克風，教室外的「她」將會聽見你的呼吸與聲音。</span></p>
-  <div>
-    <button onclick="earTest()">測試左右聲道</button>
-    <button id="btn-mic" onclick="openMic()">開啟麥克風偵測</button>
+<div id="pause-overlay" class="screen" style="background: rgba(0,0,0,0.85);">
+  <h1>視角已暫停</h1>
+  <p>點擊下方按鈕鎖定滑鼠視角，繼續探索</p>
+  <button onclick="lockPointer()">回到黑暗中</button>
+</div>
+<div id="danger-tint"></div>
+<div id="subliminal"></div>
+<div id="hud">
+  <div id="top-bar">
+    <span id="stage-info">第一關：3D 深夜教室（找出 4 位數密碼）</span>
+    <span id="timer-box">高跟鞋聲逼近：5.0 秒</span>
+    <span id="light-status">手電筒：開啟 (按 F 切換)</span>
   </div>
-  <p id="mic-txt" style="font-size:0.85rem; color:#555;">麥克風：未開啟（可略過）</p>
-  <button onclick="startPlay()" style="border-color:#9e1414; margin-top:26px;">趴下睡覺</button>
+  <div id="crosshair"></div>
+  <div id="prompt"></div>
+  <div id="dialog"></div>
+  <div id="controls-tip">WASD 移動 | 滑鼠轉視角 | E 互動 | F 手電筒</div>
 </div>
-<div id="pg-game" class="page" style="padding:0;">
-  <div id="room">
-    <div id="it-win" class="item s1" onclick="act('win')">月光窗戶</div>
-    <div id="it-board" class="item s1" onclick="act('board')">血字黑板</div>
-    <div id="it-desk" class="item s1" onclick="act('desk')">紙條課桌</div>
-    <div id="it-door" class="item s1" onclick="act('door')">教室木門</div>
-    <div id="it-hide" class="item s2" onclick="act('hide')">半開的教室門縫</div>
-    <div id="it-exit" class="item s2" onclick="act('exit')">盡頭綠色安全門</div>
+<div id="lock-modal">
+  <p style="color:#ffcccc; font-size:1.2rem;">教室前門密碼鎖（四位數）</p>
+  <div class="code-inputs">
+    <input type="text" maxlength="1" class="digit" oninput="moveNext(this,0)">
+    <input type="text" maxlength="1" class="digit" oninput="moveNext(this,1)">
+    <input type="text" maxlength="1" class="digit" oninput="moveNext(this,2)">
+    <input type="text" maxlength="1" class="digit" oninput="moveNext(this,3)">
   </div>
-  <div id="shadow-mask"></div>
-  <div id="hud">
-    <div id="hud-top">
-      <span id="stage-txt">第一關：23:44 教室</span>
-      <span>環境聲音<div id="mic-track"><div id="mic-level"></div></div></span>
-    </div>
-    <div id="box"><div id="box-txt"></div><div id="box-opt"></div></div>
-  </div>
+  <div><button onclick="checkCode()">開鎖</button><button onclick="closeLock()">退後</button></div>
 </div>
-<div id="scare">
-  <img id="ghost-pic" src="OIG2.jfif" alt="">
-  <p id="scare-txt" class="red" style="font-size:1.45rem; margin-top:10px; letter-spacing:0.25em;"></p>
+<div id="jumpscare">
+  <img id="scare-pic" src="OIG2.jfif" alt="">
+  <p id="scare-msg" style="color:#ff3333; font-size:1.45rem; margin-top:12px; letter-spacing:0.25em;"></p>
 </div>
-<div id="pg-end" class="page">
-  <h1 id="end-title"></h1>
+<div id="end-screen" class="screen">
+  <h1 id="end-title">結局</h1>
   <p id="end-desc"></p>
   <button onclick="location.reload()">再醒來一次</button>
 </div>
 <script>
-  let uName = "同學", ac = null, noise = 0, dead = false, inv = { desk: false, key: false, hid: false };
-  function go(id) {
-    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
-    document.getElementById(id).classList.add('active');
-    if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)();
-    if (ac.state === 'suspended') ac.resume();
+  let playerName = "同學", scene, camera, renderer, flashlight, texLoader;
+  let keys = {}, yaw = 0, pitch = 0, interactables = [], walls = [];
+  let stage = 1, hasKey = false, isHiding = false, lightOn = true, gameOver = false, ghostMesh = null, audioCtx = null, lastTime = 0, panicTimer = null;
+
+  function goScreen(id) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    if (id) document.getElementById(id).classList.add('active');
   }
-  function saveUser() {
-    const v = document.getElementById('inp-name').value.trim();
-    if (!v) { alert("不寫名字，點名簿不會放你走。"); return; }
-    uName = v; go('pg-test');
+  function saveName() {
+    if (typeof THREE === 'undefined') { alert("3D 引擎載入中，請等 2 秒後再按一次！"); return; }
+    const val = document.getElementById('player-name').value.trim();
+    if (!val) { alert("不寫名字，點名簿不會放你走。"); return; }
+    playerName = val; goScreen(null);
+    document.getElementById('hud').style.display = 'block';
+    init3D(); lockPointer(); startHeartbeat();
+    showDialog(`你從課桌上驚醒，整間教室伸手不見五指……用 WASD 走動找線索打開前門！`);
   }
-  function beep(pan, freq, dur, type='sine', delay=0, vol=0.22) {
-    if (!ac) return;
-    const o = ac.createOscillator(), g = ac.createGain(), p = ac.createStereoPanner();
-    o.type = type; o.frequency.setValueAtTime(freq, ac.currentTime + delay); p.pan.value = pan;
-    g.gain.setValueAtTime(0.001, ac.currentTime + delay);
-    g.gain.exponentialRampToValueAtTime(vol, ac.currentTime + delay + 0.04);
-    g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + delay + dur);
-    o.connect(p).connect(g).connect(ac.destination);
-    o.start(ac.currentTime + delay); o.stop(ac.currentTime + delay + dur + 0.05);
-  }
-  function earTest() { beep(-1, 200, 0.5, 'sine', 0); beep(1, 160, 0.6, 'triangle', 0.75); }
-  async function openMic() {
-    try {
-      const st = await navigator.mediaDevices.getUserMedia({ audio: true });
-      const src = ac.createMediaStreamSource(st), an = ac.createAnalyser(); an.fftSize = 256; src.connect(an);
-      document.getElementById('btn-mic').style.display = 'none';
-      document.getElementById('mic-txt').innerText = "麥克風：已開啟（請保持絕對安靜）";
-      const buf = new Uint8Array(an.frequencyBinCount);
-      function watch() {
-        if (dead) return;
-        an.getByteFrequencyData(buf);
-        let s = 0; for (let i = 0; i < buf.length; i++) s += buf[i];
-        const lv = s / buf.length;
-        document.getElementById('mic-level').style.width = Math.min(lv * 2.5, 100) + '%';
-        if (document.getElementById('pg-game').classList.contains('active') && lv > 36) {
-          noise++;
-          if (noise === 12) { beep(-1, 90, 0.25, 'square', 0, 0.3); msg(`黑暗中傳來急促的腳步聲……<br><span class="red">「${uName}，我聽到你的聲音了……」</span>`, [{ t: "屏住呼吸", f: hideMsg }]); }
-          else if (noise > 35) jumpscare(`你看到我了嗎，${uName}？`);
-        }
-        requestAnimationFrame(watch);
-      }
-      watch();
-    } catch (e) { document.getElementById('mic-txt').innerText = "無法取得麥克風權限，將以無麥克風模式進行。"; }
-  }
-  function startPlay() {
-    go('pg-game');
-    setInterval(() => { if (!dead) { beep(0, 52, 0.15, 'sine', 0, 0.2); beep(0, 45, 0.2, 'sine', 0.22, 0.15); } }, 2400);
-    msg(`你從課桌上驚醒，月光冷冷地照進空無一人的教室……<br>移動手電筒光圈，調查教室裡的異常。`, [{ t: "環顧四周", f: hideMsg }]);
-  }
-  function light(x, y) { document.getElementById('shadow-mask').style.background = `radial-gradient(circle 155px at ${x}px ${y}px, transparent 0%, rgba(0,0,0,0.88) 70%, rgba(0,0,0,0.98) 100%)`; }
-  window.addEventListener('mousemove', e => light(e.clientX, e.clientY));
-  window.addEventListener('touchmove', e => { if (e.touches[0]) light(e.touches[0].clientX, e.touches[0].clientY); });
-  function msg(html, opts=[]) {
-    document.getElementById('box-txt').innerHTML = html;
-    const b = document.getElementById('box-opt'); b.innerHTML = '';
-    opts.forEach(o => { const btn = document.createElement('button'); btn.innerText = o.t; btn.onclick = o.f; b.appendChild(btn); });
-    document.getElementById('box').style.display = 'block';
-  }
-  function hideMsg() { document.getElementById('box').style.display = 'none'; }
-  function enterStage2() {
-    hideMsg();
-    document.getElementById('stage-txt').innerText = "第二關：23:58 亡命走廊";
-    document.getElementById('room').style.background = "#050506 url('OIG4.vOWTCkutS02IcAMa.jfif') center center / cover no-repeat";
-    document.querySelectorAll('.s1').forEach(el => el.style.display = 'none');
-    document.querySelectorAll('.s2').forEach(el => el.style.display = 'block');
-    beep(-1, 80, 0.4, 'sine', 0, 0.35); beep(1, 75, 0.4, 'sine', 0.6, 0.4);
-    msg(`你推開教室木門踏進長走廊！盡頭安全門前傳來高跟鞋聲，正朝你逼近……`, [{ t: "尋找掩護", f: hideMsg }]);
-  }
-  function act(id) {
-    if (id === 'desk') {
-      inv.desk = true;
-      msg(`課桌上壓著一張泛黃紙條：<br><span class="red">「不要回頭。鑰匙在黑板粉筆溝槽裡。」</span>`, [{ t: "記住了", f: hideMsg }]);
-    } else if (id === 'board') {
-      if (!inv.desk) {
-        msg(`黑板上用暗紅粉筆寫著：<br><span class="red">「你們都還在嗎？我一直在這裡等你們——${uName}」</span>`, [{ t: "後退", f: hideMsg }]);
-        beep(-1, 130, 0.5, 'sawtooth', 0, 0.18);
-      } else {
-        inv.key = true;
-        msg(`你在黑板溝槽摸到一把冰冷的鐵鑰匙！<br>同時<span class="red">左側月光窗戶傳來指甲刮玻璃聲</span>，千萬別過去看。`, [{ t: "快去開門", f: hideMsg }]);
-        beep(-1, 160, 0.4, 'square', 0, 0.25);
-      }
-    } else if (id === 'win') {
-      msg(`月光下的窗框外，好像貼著一張蒼白的臉……你要湊近看嗎？`, [
-        { t: "湊近窗戶看清楚", f: () => jumpscare(`紙條不是寫了「不要回頭」嗎，${uName}。`) },
-        { t: "立刻轉身離開", f: hideMsg }
-      ]);
-    } else if (id === 'door') {
-      if (!inv.key) {
-        msg(`右側的教室木門被反鎖了，需要一把鐵鑰匙。`, [{ t: "繼續尋找", f: hideMsg }]);
-      } else {
-        msg(`鑰匙轉開了教室木門！門外是一條空蕩蕩的長走廊……`, [
-          { t: "踏出教室進入走廊（第二關）", f: enterStage2 }
-        ]);
-      }
-    } else if (id === 'hide') {
-      inv.hid = true;
-      beep(0, 60, 0.5, 'sine', 0, 0.4);
-      msg(`你屏住呼吸縮進 302 教室半開的門縫陰影裡。長髮黑影拖著腳步走過，消失在黑暗中……`, [{ t: "趁現在衝向安全門", f: hideMsg }]);
-    } else if (id === 'exit') {
-      if (!inv.hid) {
-        jumpscare(`你沒有躲起來，直接在走廊被她撞見了，${uName}！`);
-      } else {
-        msg(`你衝到走廊盡頭的綠色安全門前，門把沒有上鎖！你決定……`, [
-          { t: "推開安全門逃出校園（結局一）", f: () => over("【逃出生天】", `你死命衝出校門。隔天同學問你：「${uName}，昨晚監視器拍到你一個人在教室對著空氣講話，你到底在跟誰玩？」`) },
-          { t: "回頭看一眼走廊盡頭（結局二）", f: () => over("【你看到我了嗎】", `你忍不住回頭看了一眼——黑暗中站著一個和你長得一模一樣的人，正對著你微笑。`) }
-        ]);
-      }
+  function lockPointer() { document.body.requestPointerLock(); }
+  document.addEventListener('pointerlockchange', () => {
+    const isLocked = document.pointerLockElement === document.body;
+    const lockOpen = document.getElementById('lock-modal').style.display === 'flex';
+    if (!isLocked && !gameOver && !lockOpen) goScreen('pause-overlay');
+    else if (isLocked) goScreen(null);
+  });
+  document.addEventListener('mousemove', e => {
+    if (document.pointerLockElement === document.body && Math.abs(e.movementX) < 150 && Math.abs(e.movementY) < 150) {
+      yaw -= e.movementX * 0.0022;
+      pitch = Math.max(-1.2, Math.min(1.2, pitch - e.movementY * 0.0022));
     }
-  }
-  function jumpscare(txt) {
-    if (dead) return;
-    dead = true;
-    const low = document.getElementById('chk-safe').checked, sc = document.getElementById('scare');
-    document.getElementById('scare-txt').innerText = txt;
-    sc.style.display = 'flex';
-    beep(0, 760, 1.0, 'sawtooth', 0, low ? 0.15 : 0.45);
-    beep(0, 68, 1.1, 'square', 0, low ? 0.15 : 0.5);
-    if (!low) {
-      let c = 0;
-      const iv = setInterval(() => { sc.style.background = c++ % 2 === 0 ? '#600' : '#000'; if (c > 8) clearInterval(iv); }, 85);
+  });
+  window.addEventListener('resize', () => {
+    if (camera && renderer) { camera.aspect = window.innerWidth / window.innerHeight; camera.updateProjectionMatrix(); renderer.setSize(window.innerWidth, window.innerHeight); }
+  });
+  window.addEventListener('keydown', e => {
+    keys[e.code] = true;
+    if (e.code === 'KeyF' && !gameOver && flashlight) {
+      lightOn = !lightOn; flashlight.intensity = lightOn ? 2.3 : 0;
+      document.getElementById('light-status').innerText = `手電筒：${lightOn ? '開啟' : '關閉'} (按 F 切換)`;
+      playTone(300, 0.08, 'square');
     }
+    if (e.code === 'KeyE' && !gameOver) tryInteract();
+  });
+  window.addEventListener('keyup', e => keys[e.code] = false);
+
+  function playTone(freq, dur, type='sine', vol=0.22) {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+    osc.type = type; osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+    gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+    osc.connect(gain).connect(audioCtx.destination);
+    osc.start(); osc.stop(audioCtx.currentTime + dur);
+  }
+  function flashGhost() {
+    if (document.getElementById('reduce-flash').checked || gameOver) return;
+    const sub = document.getElementById('subliminal');
+    sub.style.display = 'block';
+    playTone(65, 0.25, 'sawtooth', 0.4);
+    setTimeout(() => { sub.style.display = 'none'; }, 140);
+  }
+  function startHeartbeat() {
+    setInterval(() => {
+      if (gameOver) return;
+      playTone(58, 0.18, 'sine', 0.22);
+      setTimeout(() => { if (!gameOver) playTone(48, 0.22, 'sine', 0.18); }, 240);
+      if (lightOn && Math.random() < 0.25 && flashlight) {
+        flashlight.intensity = 0.15;
+        setTimeout(() => { if (lightOn && flashlight) flashlight.intensity = 2.3; }, 90);
+        setTimeout(() => { if (lightOn && flashlight) flashlight.intensity = 0.25; }, 180);
+        setTimeout(() => { if (lightOn && flashlight) flashlight.intensity = 2.3; }, 260);
+      }
+    }, 2000);
+  }
+  function init3D() {
+    texLoader = new THREE.TextureLoader();
+    scene = new THREE.Scene(); scene.fog = new THREE.FogExp2(0x010102, 0.13);
+    camera = new THREE.PerspectiveCamera(68, window.innerWidth / window.innerHeight, 0.1, 40);
+    camera.position.set(0, 1.6, 4); yaw = 0; pitch = 0;
+    renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: "high-performance" });
+    renderer.setPixelRatio(1); renderer.setSize(window.innerWidth, window.innerHeight);
+    document.body.appendChild(renderer.domElement);
+
+    scene.add(new THREE.AmbientLight(0x181c24, 0.35));
+    flashlight = new THREE.SpotLight(0xffeedd, 2.3, 16, Math.PI / 6, 0.55, 1.1);
+    flashlight.position.set(0, 0, 0);
+    camera.add(flashlight); camera.add(flashlight.target); flashlight.target.position.set(0, 0, -5);
+    scene.add(camera);
+    buildClassroom(); lastTime = performance.now(); requestAnimationFrame(animate);
+  }
+
+  function addBox(x, y, z, w, h, d, color, isWall=true, texUrl=null) {
+    const mat = texUrl ? new THREE.MeshLambertMaterial({ map: texLoader.load(texUrl) }) : new THREE.MeshLambertMaterial({ color });
+    const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+    mesh.position.set(x, y, z); scene.add(mesh);
+    if (isWall) walls.push({ minX: x - w/2 - 0.35, maxX: x + w/2 + 0.35, minZ: z - d/2 - 0.35, maxZ: z + d/2 + 0.35 });
+    return mesh;
+  }
+
+  function buildClassroom() {
+    addBox(0, -0.1, 0, 12, 0.2, 14, 0x161412, false);
+    addBox(0, 3.6, 0, 12, 0.2, 14, 0x0b0b0e, false);
+    addBox(0, 1.8, -7, 12, 3.6, 0.3, 0x222524, true, 'OIG1.jfif');
+    addBox(0, 1.8, 7, 12, 3.6, 0.3, 0x222524, true, 'OIG1.jfif');
+    addBox(-6, 1.8, 0, 0.3, 3.6, 14, 0x1e2120, true, 'OIG1.jfif');
+    addBox(6, 1.8, 0, 0.3, 3.6, 14, 0x1e2120, true, 'OIG1.jfif');
+    for (let row = -3; row <= 3; row += 3) for (let col = -3; col <= 3; col += 3) addBox(col, 0.45, row, 1.1, 0.9, 0.8, 0x332215);
+
+    const blackboard = addBox(0, 1.9, -6.75, 5.2, 1.8, 0.1, 0xffffff, false, 'OIG1.jfif');
+    interactables.push({ mesh: blackboard, label: "按 E 調查血字黑板", action: () => {
+      flashGhost();
+      showDialog(`黑板上寫著「你們都還在嗎？我一直在這裡等你們」——角落值日生寫著【1】號。`);
+    }});
+    const clock = addBox(4.2, 2.6, -6.75, 0.7, 0.7, 0.1, 0xcccccc, false);
+    interactables.push({ mesh: clock, label: "按 E 查看掛鐘", action: () => showDialog(`掛鐘指針斷了，沾著血跡死死停在【4】點鐘。`) });
+    const myDesk = addBox(-3, 0.95, 3, 0.45, 0.1, 0.35, 0x991515, false);
+    interactables.push({ mesh: myDesk, label: "按 E 翻看「不要回頭」字條", action: () => showDialog(`紙條背面寫著：「前門密碼第一位是【0】，關燈才能活下去。」`) });
+    const bag = addBox(3.5, 0.4, 5.5, 0.6, 0.6, 0.5, 0x161c2b, false);
+    interactables.push({ mesh: bag, label: "按 E 檢查角落書包", action: () => showDialog(`書包裡掉出一張沾血學生證，學號尾數是【3】。`) });
+    const door = addBox(-5.75, 1.3, -4.5, 0.2, 2.6, 1.4, 0x3d2512, false);
+    interactables.push({ mesh: door, label: "按 E 開啟教室前門（密碼鎖）", action: () => { document.exitPointerLock(); document.getElementById('lock-modal').style.display = 'flex'; document.querySelectorAll('.digit')[0].focus(); }});
+  }
+
+  function buildCorridor() {
+    while(scene.children.length > 0) scene.remove(scene.children[0]);
+    walls = []; interactables = [];
+    scene.add(new THREE.AmbientLight(0x141720, 0.3)); scene.add(camera);
+    camera.position.set(0, 1.6, 11); yaw = 0; pitch = 0;
+
+    addBox(0, -0.1, 0, 5, 0.2, 28, 0x131317, false);
+    addBox(0, 3.6, 0, 5, 0.2, 28, 0x0a0a0d, false);
+    addBox(-2.5, 1.8, 0, 0.3, 3.6, 28, 0x1e1e24, true, 'OIG4.vOWTCkutS02IcAMa.jfif');
+    addBox(2.5, 1.8, 0, 0.3, 3.6, 28, 0x1e1e24, true, 'OIG4.vOWTCkutS02IcAMa.jfif');
+    addBox(0, 1.8, 14, 5, 3.6, 0.3, 0x1e1e24, true, 'OIG4.vOWTCkutS02IcAMa.jfif');
+    addBox(0, 1.8, -14, 5, 3.6, 0.3, 0x1e1e24, true, 'OIG4.vOWTCkutS02IcAMa.jfif');
+
+    const hideDoor = addBox(-2.3, 1.3, 5, 0.2, 2.6, 1.4, 0x4a1515, false);
+    interactables.push({ mesh: hideDoor, label: "按 E 躲進 302 門縫陰影！", action: () => {
+      if (isHiding) return;
+      isHiding = true;
+      clearInterval(panicTimer);
+      document.getElementById('timer-box').style.display = 'none';
+      ghostMesh.position.set(1.6, 1.25, -4);
+      playTone(70, 0.5, 'sine', 0.4);
+      showDialog(`千鈞一髮！長髮黑影從你面前走了過去……快往前撿鑰匙衝向盡頭安全門！`);
+    }});
+
+    const keyMesh = addBox(1.7, 0.15, -1, 0.4, 0.12, 0.4, 0xd4af37, false);
+    interactables.push({ mesh: keyMesh, label: "按 E 撿起安全門鑰匙", action: () => {
+      hasKey = true; keyMesh.visible = false;
+      ghostMesh.position.set(camera.position.x, 1.25, camera.position.z + 4.8);
+      playTone(95, 0.9, 'sawtooth', 0.4);
+      showDialog(`鑰匙到手了——但身後傳來女人的笑聲！按 F 關手電筒，快衝向盡頭安全門！`);
+    }});
+
+    const exitDoor = addBox(0, 1.4, -13.7, 2.2, 2.8, 0.2, 0xffffff, false, 'OIG4.vOWTCkutS02IcAMa.jfif');
+    interactables.push({ mesh: exitDoor, label: "按 E 打開走廊盡頭安全門", action: () => {
+      if (!hasKey) showDialog(`安全門被鎖住了！走廊中段地上好像有金屬反光……`);
+      else {
+        gameOver = true; document.exitPointerLock(); document.getElementById('hud').style.display = 'none';
+        document.getElementById('danger-tint').style.background = 'rgba(180,0,0,0)';
+        goScreen('end-screen');
+        document.getElementById('end-title').innerText = "逃出生天？";
+        document.getElementById('end-desc').innerText = `${playerName}，你推開綠色安全門衝出了教學樓……`;
+        setTimeout(() => {
+          gameOver = false;
+          triggerJumpscare(`門外還是教室……你從來沒有離開過，${playerName}！`);
+        }, 2200);
+      }
+    }});
+
+    const gTex = texLoader.load('OIG2.jfif');
+    ghostMesh = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 2.3), new THREE.MeshBasicMaterial({ map: gTex, side: THREE.DoubleSide }));
+    ghostMesh.position.set(-1.6, 1.25, 2);
+    scene.add(ghostMesh);
+
+    let leftTime = 5.0;
+    const tBox = document.getElementById('timer-box');
+    tBox.style.display = 'inline';
+    panicTimer = setInterval(() => {
+      if (gameOver || isHiding) { clearInterval(panicTimer); tBox.style.display = 'none'; return; }
+      leftTime -= 0.1;
+      tBox.innerText = `高跟鞋聲逼近：${leftTime.toFixed(1)} 秒`;
+      if (Math.round(leftTime * 10) % 10 === 0) playTone(95, 0.12, 'square', 0.35);
+      if (leftTime <= 0) {
+        clearInterval(panicTimer);
+        triggerJumpscare(`你來不及躲起來，她直接衝到了你臉前，${playerName}！`);
+      }
+    }, 100);
+  }
+
+  function showDialog(text) {
+    const d = document.getElementById('dialog'); d.innerText = text; d.style.display = 'block';
+    clearTimeout(window.dlgTimer); window.dlgTimer = setTimeout(() => d.style.display = 'none', 4500);
+  }
+  let currentTarget = null;
+  function tryInteract() { if (currentTarget) currentTarget.action(); }
+  function moveNext(el, idx) { if (el.value.length === 1 && idx < 3) document.querySelectorAll('.digit')[idx + 1].focus(); }
+  function closeLock() { document.getElementById('lock-modal').style.display = 'none'; lockPointer(); }
+  function checkCode() {
+    const code = Array.from(document.querySelectorAll('.digit')).map(i => i.value).join('');
+    document.getElementById('lock-modal').style.display = 'none';
+    if (code === '0413') {
+      stage = 2; document.getElementById('stage-info').innerText = "第二關：3D 亡命走廊";
+      buildCorridor(); lockPointer();
+      showDialog(`你衝出了教室！只有 5 秒鐘，快往前走按 E 躲進左側「302 門縫陰影」！`);
+    } else triggerJumpscare(`密碼錯誤……她就站在你身後，${playerName}！`);
+  }
+  function triggerJumpscare(msg) {
+    if (gameOver) return; gameOver = true; clearInterval(panicTimer); document.exitPointerLock();
+    document.getElementById('hud').style.display = 'none';
+    const reduceFlash = document.getElementById('reduce-flash').checked, js = document.getElementById('jumpscare');
+    document.getElementById('scare-msg').innerText = msg; js.style.display = 'flex';
+    playTone(880, 1.2, 'sawtooth', reduceFlash ? 0.18 : 0.6); playTone(62, 1.3, 'square', reduceFlash ? 0.18 : 0.65);
+    if (!reduceFlash) { let c = 0; const iv = setInterval(() => { js.style.background = c++ % 2 === 0 ? '#800' : '#000'; if (c > 10) clearInterval(iv); }, 75); }
     setTimeout(() => {
-      sc.style.display = 'none';
-      over("【你留在了學校】", `隔天早自習，同學們發現教室最後一排多了一張沒人坐過的課桌椅。`);
-    }, 1800);
+      js.style.display = 'none'; document.getElementById('danger-tint').style.background = 'rgba(180,0,0,0)';
+      goScreen('end-screen'); document.getElementById('end-title').innerText = "永遠的值日生";
+      document.getElementById('end-desc').innerText = `隔天早上，點名簿上的「${playerName}」被人用紅筆圈了起來。`;
+    }, 2000);
   }
-  function over(h, p) {
-    dead = true;
-    go('pg-end');
-    document.getElementById('end-title').innerText = h;
-    document.getElementById('end-desc').innerText = p;
+  function animate(now) {
+    if (gameOver) return; requestAnimationFrame(animate);
+    const dt = Math.min((now - lastTime) / 16.67, 2.5); lastTime = now;
+    camera.rotation.order = 'YXZ'; camera.rotation.y = yaw; camera.rotation.x = pitch; camera.rotation.z = 0;
+
+    const speed = 0.08 * dt;
+    const forward = new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw));
+    const right = new THREE.Vector3(Math.cos(yaw), 0, -Math.sin(yaw));
+    let nx = camera.position.x, nz = camera.position.z;
+    if (keys['KeyW']) { nx += forward.x * speed; nz += forward.z * speed; }
+    if (keys['KeyS']) { nx -= forward.x * speed; nz -= forward.z * speed; }
+    if (keys['KeyA']) { nx -= right.x * speed; nz -= right.z * speed; }
+    if (keys['KeyD']) { nx += right.x * speed; nz += right.z * speed; }
+    if (!walls.some(w => nx > w.minX && nx < w.maxX && nz > w.minZ && nz < w.maxZ)) { camera.position.x = nx; camera.position.z = nz; }
+
+    currentTarget = null; document.getElementById('prompt').innerText = "";
+    for (let item of interactables) {
+      if (item.mesh.visible && camera.position.distanceTo(item.mesh.position) < 2.6) { currentTarget = item; document.getElementById('prompt').innerText = item.label; break; }
+    }
+    if (stage === 2 && ghostMesh && isHiding) {
+      const dist = ghostMesh.position.distanceTo(camera.position);
+      const dir = new THREE.Vector3().subVectors(camera.position, ghostMesh.position).normalize();
+      const ghostSpeed = (lightOn ? (hasKey ? 0.045 : 0.025) : 0.008) * dt;
+      ghostMesh.position.x += dir.x * ghostSpeed; ghostMesh.position.z += dir.z * ghostSpeed;
+      ghostMesh.lookAt(camera.position.x, 1.25, camera.position.z);
+      const tint = document.getElementById('danger-tint');
+      tint.style.background = dist < 6 ? `rgba(180, 0, 0, ${Math.min(0.45, (6 - dist) / 13)})` : `rgba(180, 0, 0, 0)`;
+      if (dist < 1.15) triggerJumpscare(`你看到我了嗎，${playerName}？`);
+    }
+    renderer.render(scene, camera);
   }
 </script>
 </body>
