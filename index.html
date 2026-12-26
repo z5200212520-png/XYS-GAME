@@ -6,100 +6,40 @@
 <title>晚自習</title>
 <style>
   * { box-sizing: border-box; user-select: none; }
-  body, html {
-    margin: 0; padding: 0; width: 100%; height: 100%;
-    background: #000; color: #c8c8c8;
-    font-family: "Noto Serif TC", "PMingLiU", serif;
-    overflow: hidden;
-  }
-  .page {
-    position: fixed; inset: 0; display: none; flex-direction: column;
-    align-items: center; justify-content: center; padding: 28px;
-    text-align: center; background: #000;
-  }
-  .page.active { display: flex; animation: fade 1.1s ease; }
-  @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
-
+  body, html { margin: 0; padding: 0; width: 100%; height: 100%; background: #000; color: #c8c8c8; font-family: "Noto Serif TC", "PMingLiU", serif; overflow: hidden; }
+  .page { position: fixed; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: center; padding: 28px; text-align: center; background: #000; }
+  .page.active { display: flex; }
   h1 { color: #9e1414; letter-spacing: 0.45em; font-size: 2.3rem; font-weight: normal; margin-bottom: 18px; }
   p { max-width: 500px; line-height: 2.1; color: #999; font-size: 1.05rem; margin: 10px 0; }
   .red { color: #c41c1c; font-weight: bold; }
   .small { font-size: 0.82rem; color: #555; margin-top: 24px; }
-
-  button {
-    margin: 18px 8px 0; padding: 10px 28px; background: rgba(0,0,0,0.85);
-    color: #bbb; border: 1px solid #3a3a3a; font-size: 0.98rem; letter-spacing: 0.25em;
-    cursor: pointer; transition: 0.3s; font-family: inherit;
-  }
+  button { margin: 18px 8px 0; padding: 10px 28px; background: rgba(0,0,0,0.85); color: #bbb; border: 1px solid #3a3a3a; font-size: 0.98rem; letter-spacing: 0.25em; cursor: pointer; font-family: inherit; }
   button:hover { border-color: #9e1414; color: #fff; background: rgba(158,20,20,0.28); }
-
-  input[type="text"] {
-    background: transparent; border: none; border-bottom: 1px solid #444;
-    color: #eee; padding: 8px 14px; font-size: 1.2rem; text-align: center;
-    margin: 18px 0; outline: none; font-family: inherit; letter-spacing: 0.3em;
-  }
+  input[type="text"] { background: transparent; border: none; border-bottom: 1px solid #444; color: #eee; padding: 8px 14px; font-size: 1.2rem; text-align: center; margin: 18px 0; outline: none; font-family: inherit; letter-spacing: 0.3em; }
   label { margin-top: 16px; font-size: 0.9rem; color: #666; cursor: pointer; }
-
-  #room {
-    position: fixed; inset: 0;
-    background: #050506 url('OIG1.jfif') left bottom / 114% 114% no-repeat;
-    transition: background-image 0.5s ease;
-  }
-  .item {
-    position: absolute; padding: 10px 16px;
-    background: rgba(0, 0, 0, 0.65); border: 1px solid rgba(255,255,255,0.22);
-    color: #ccc; font-size: 0.92rem; letter-spacing: 0.2em; cursor: pointer;
-    backdrop-filter: blur(2px); transition: 0.2s;
-  }
+  #room { position: fixed; inset: 0; background: #050506 url('OIG1.jfif') left bottom / 114% 114% no-repeat; }
+  .item { position: absolute; padding: 10px 16px; background: rgba(0,0,0,0.65); border: 1px solid rgba(255,255,255,0.22); color: #ccc; font-size: 0.92rem; letter-spacing: 0.2em; cursor: pointer; }
   .item:hover { color: #fff; border-color: #c41c1c; background: rgba(120,0,0,0.45); }
-
   #it-win { top: 30%; left: 9%; }
   #it-board { top: 32%; left: 50%; transform: translateX(-50%); }
   #it-desk { bottom: 16%; left: 13%; }
   #it-door { top: 44%; right: 5%; }
-
   #it-hide { top: 52%; left: 26%; display: none; }
   #it-exit { top: 48%; left: 49%; transform: translateX(-50%); display: none; }
-
-  #shadow-mask {
-    position: fixed; inset: 0; pointer-events: none; z-index: 5;
-    background: radial-gradient(circle 155px at 50% 50%, transparent 0%, rgba(0,0,0,0.88) 70%, rgba(0,0,0,0.98) 100%);
-  }
-
-  #hud {
-    position: fixed; inset: 0; pointer-events: none; z-index: 10;
-    display: flex; flex-direction: column; justify-content: space-between; padding: 20px;
-  }
-  #hud-top { display: flex; justify-content: space-between; font-size: 0.85rem; color: #888; text-shadow: 0 0 5px #000; }
+  #shadow-mask { position: fixed; inset: 0; pointer-events: none; z-index: 5; background: radial-gradient(circle 155px at 50% 50%, transparent 0%, rgba(0,0,0,0.88) 70%, rgba(0,0,0,0.98) 100%); }
+  #hud { position: fixed; inset: 0; pointer-events: none; z-index: 10; display: flex; flex-direction: column; justify-content: space-between; padding: 20px; }
+  #hud-top { display: flex; justify-content: space-between; font-size: 0.85rem; color: #888; }
   #mic-track { width: 100px; height: 4px; background: #141414; border: 1px solid #333; display: inline-block; margin-left: 8px; vertical-align: middle; }
   #mic-level { width: 0%; height: 100%; background: #9e1414; }
-
-  #box {
-    pointer-events: auto; align-self: center; width: 92%; max-width: 550px;
-    background: rgba(5,5,6,0.95); border: 1px solid #331111; padding: 22px;
-    text-align: center; display: none; box-shadow: 0 0 30px #000;
-  }
+  #box { pointer-events: auto; align-self: center; width: 92%; max-width: 550px; background: rgba(5,5,6,0.95); border: 1px solid #331111; padding: 22px; text-align: center; display: none; }
   #box-txt { color: #ddd; line-height: 2; font-size: 1.02rem; }
   #box-opt { margin-top: 16px; display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; }
-
-  #scare {
-    position: fixed; inset: 0; background: #000; z-index: 99;
-    display: none; flex-direction: column; align-items: center; justify-content: center;
-  }
-  #ghost-pic {
-    width: 100vw; height: 82vh; object-fit: cover;
-    animation: violent 0.05s infinite; filter: contrast(1.15) drop-shadow(0 0 30px #900);
-  }
-  @keyframes violent {
-    0% { transform: translate(8px, 6px) scale(1.06); }
-    33% { transform: translate(-9px, -7px) scale(1.15); }
-    66% { transform: translate(7px, -8px) scale(1.1); }
-    100% { transform: translate(-6px, 7px) scale(1.06); }
-  }
+  #scare { position: fixed; inset: 0; background: #000; z-index: 99; display: none; flex-direction: column; align-items: center; justify-content: center; }
+  #ghost-pic { width: 100vw; height: 82vh; object-fit: cover; animation: violent 0.05s infinite; }
+  @keyframes violent { 0%{transform:translate(8px,6px) scale(1.06)} 50%{transform:translate(-9px,-7px) scale(1.15)} 100%{transform:translate(-6px,7px) scale(1.06)} }
 </style>
 </head>
 <body>
-<noscript>這個遊戲需要 JavaScript。</noscript>
-
 <div id="pg-warn" class="page active">
   <h1>晚自習</h1>
   <p>本作品包含突發巨響、左右聲道低語與閃光驚嚇。<br>建議在無人的安靜環境，戴上耳機遊玩。</p>
@@ -107,14 +47,12 @@
   <button onclick="go('pg-sign')">我已了解</button>
   <div class="small">畫面與音效由 AI 與程式合成</div>
 </div>
-
 <div id="pg-sign" class="page">
   <h1>值日生簽到</h1>
   <p>講桌上攤開著一本泛黃的點名簿，今晚的欄位還空著。<br>寫下你的名字。</p>
   <input type="text" id="inp-name" placeholder="輸入名字" maxlength="8">
   <button onclick="saveUser()">簽名</button>
 </div>
-
 <div id="pg-test" class="page">
   <h1>感官校準</h1>
   <p>請先測試左右耳聲音是否正常。<br><span class="red">若允許麥克風，教室外的「她」將會聽見你的呼吸與聲音。</span></p>
@@ -125,7 +63,6 @@
   <p id="mic-txt" style="font-size:0.85rem; color:#555;">麥克風：未開啟（可略過）</p>
   <button onclick="startPlay()" style="border-color:#9e1414; margin-top:26px;">趴下睡覺</button>
 </div>
-
 <div id="pg-game" class="page" style="padding:0;">
   <div id="room">
     <div id="it-win" class="item s1" onclick="act('win')">月光窗戶</div>
@@ -141,66 +78,46 @@
       <span id="stage-txt">第一關：23:44 教室</span>
       <span>環境聲音<div id="mic-track"><div id="mic-level"></div></div></span>
     </div>
-    <div id="box">
-      <div id="box-txt"></div>
-      <div id="box-opt"></div>
-    </div>
+    <div id="box"><div id="box-txt"></div><div id="box-opt"></div></div>
   </div>
 </div>
-
 <div id="scare">
   <img id="ghost-pic" src="OIG2.jfif" alt="">
   <p id="scare-txt" class="red" style="font-size:1.45rem; margin-top:10px; letter-spacing:0.25em;"></p>
 </div>
-
 <div id="pg-end" class="page">
   <h1 id="end-title"></h1>
   <p id="end-desc"></p>
   <button onclick="location.reload()">再醒來一次</button>
 </div>
-
 <script>
-  let uName = "同學", ac = null, micOn = false, noise = 0, dead = false;
-  let inv = { desk: false, key: false, hid: false };
-
+  let uName = "同學", ac = null, noise = 0, dead = false, inv = { desk: false, key: false, hid: false };
   function go(id) {
     document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
     document.getElementById(id).classList.add('active');
     if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)();
     if (ac.state === 'suspended') ac.resume();
   }
-
   function saveUser() {
     const v = document.getElementById('inp-name').value.trim();
     if (!v) { alert("不寫名字，點名簿不會放你走。"); return; }
-    uName = v;
-    go('pg-test');
+    uName = v; go('pg-test');
   }
-
   function beep(pan, freq, dur, type='sine', delay=0, vol=0.22) {
     if (!ac) return;
     const o = ac.createOscillator(), g = ac.createGain(), p = ac.createStereoPanner();
-    o.type = type; o.frequency.setValueAtTime(freq, ac.currentTime + delay);
-    p.pan.value = pan;
+    o.type = type; o.frequency.setValueAtTime(freq, ac.currentTime + delay); p.pan.value = pan;
     g.gain.setValueAtTime(0.001, ac.currentTime + delay);
     g.gain.exponentialRampToValueAtTime(vol, ac.currentTime + delay + 0.04);
     g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + delay + dur);
     o.connect(p).connect(g).connect(ac.destination);
     o.start(ac.currentTime + delay); o.stop(ac.currentTime + delay + dur + 0.05);
   }
-
-  function earTest() {
-    beep(-1, 200, 0.5, 'sine', 0);
-    beep(1, 160, 0.6, 'triangle', 0.75);
-  }
-
+  function earTest() { beep(-1, 200, 0.5, 'sine', 0); beep(1, 160, 0.6, 'triangle', 0.75); }
   async function openMic() {
     try {
       const st = await navigator.mediaDevices.getUserMedia({ audio: true });
-      const src = ac.createMediaStreamSource(st);
-      const an = ac.createAnalyser(); an.fftSize = 256;
-      src.connect(an);
-      micOn = true;
+      const src = ac.createMediaStreamSource(st), an = ac.createAnalyser(); an.fftSize = 256; src.connect(an);
       document.getElementById('btn-mic').style.display = 'none';
       document.getElementById('mic-txt').innerText = "麥克風：已開啟（請保持絕對安靜）";
       const buf = new Uint8Array(an.frequencyBinCount);
@@ -212,76 +129,49 @@
         document.getElementById('mic-level').style.width = Math.min(lv * 2.5, 100) + '%';
         if (document.getElementById('pg-game').classList.contains('active') && lv > 36) {
           noise++;
-          if (noise === 12) {
-            beep(-1, 90, 0.25, 'square', 0, 0.3);
-            msg(`黑暗中傳來急促的腳步聲……<br><span class="red">「${uName}，我聽到你的聲音了……」</span>`, [{ t: "屏住呼吸", f: hideMsg }]);
-          } else if (noise > 35) {
-            jumpscare(`你看到我了嗎，${uName}？`);
-          }
+          if (noise === 12) { beep(-1, 90, 0.25, 'square', 0, 0.3); msg(`黑暗中傳來急促的腳步聲……<br><span class="red">「${uName}，我聽到你的聲音了……」</span>`, [{ t: "屏住呼吸", f: hideMsg }]); }
+          else if (noise > 35) jumpscare(`你看到我了嗎，${uName}？`);
         }
         requestAnimationFrame(watch);
       }
       watch();
-    } catch (e) {
-      document.getElementById('mic-txt').innerText = "無法取得麥克風權限，將以無麥克風模式進行。";
-    }
+    } catch (e) { document.getElementById('mic-txt').innerText = "無法取得麥克風權限，將以無麥克風模式進行。"; }
   }
-
   function startPlay() {
     go('pg-game');
     setInterval(() => { if (!dead) { beep(0, 52, 0.15, 'sine', 0, 0.2); beep(0, 45, 0.2, 'sine', 0.22, 0.15); } }, 2400);
     msg(`你從課桌上驚醒，月光冷冷地照進空無一人的教室……<br>移動手電筒光圈，調查教室裡的異常。`, [{ t: "環顧四周", f: hideMsg }]);
   }
-
-  function light(x, y) {
-    document.getElementById('shadow-mask').style.background = `radial-gradient(circle 155px at ${x}px ${y}px, transparent 0%, rgba(0,0,0,0.88) 70%, rgba(0,0,0,0.98) 100%)`;
-  }
+  function light(x, y) { document.getElementById('shadow-mask').style.background = `radial-gradient(circle 155px at ${x}px ${y}px, transparent 0%, rgba(0,0,0,0.88) 70%, rgba(0,0,0,0.98) 100%)`; }
   window.addEventListener('mousemove', e => light(e.clientX, e.clientY));
   window.addEventListener('touchmove', e => { if (e.touches[0]) light(e.touches[0].clientX, e.touches[0].clientY); });
-
   function msg(html, opts=[]) {
     document.getElementById('box-txt').innerHTML = html;
     const b = document.getElementById('box-opt'); b.innerHTML = '';
-    opts.forEach(o => {
-      const btn = document.createElement('button');
-      btn.innerText = o.t; btn.onclick = o.f; b.appendChild(btn);
-    });
-  function msg(html, opts = []) {
-    document.getElementById('box-txt').innerHTML = html;
-    const b = document.getElementById('box-opt');
-    b.innerHTML = '';
-    opts.forEach(o => {
-      const btn = document.createElement('button');
-      btn.innerText = o.t;
-      btn.onclick = o.f;
-      b.appendChild(btn);
-    });
+    opts.forEach(o => { const btn = document.createElement('button'); btn.innerText = o.t; btn.onclick = o.f; b.appendChild(btn); });
     document.getElementById('box').style.display = 'block';
   }
   function hideMsg() { document.getElementById('box').style.display = 'none'; }
-
   function enterStage2() {
     hideMsg();
     document.getElementById('stage-txt').innerText = "第二關：23:58 亡命走廊";
     document.getElementById('room').style.background = "#050506 url('OIG4.vOWTCkutS02IcAMa.jfif') center center / cover no-repeat";
     document.querySelectorAll('.s1').forEach(el => el.style.display = 'none');
     document.querySelectorAll('.s2').forEach(el => el.style.display = 'block');
-    beep(-1, 80, 0.4, 'sine', 0, 0.35);
-    beep(1, 75, 0.4, 'sine', 0.6, 0.4);
-    msg(`你推開教室木門踏進長走廊！牆上寫著「不要害怕 明天會更好 🙂」。<br>但盡頭安全門前傳來高跟鞋聲，正朝你逼近……`, [{ t: "尋找掩護", f: hideMsg }]);
+    beep(-1, 80, 0.4, 'sine', 0, 0.35); beep(1, 75, 0.4, 'sine', 0.6, 0.4);
+    msg(`你推開教室木門踏進長走廊！盡頭安全門前傳來高跟鞋聲，正朝你逼近……`, [{ t: "尋找掩護", f: hideMsg }]);
   }
-
   function act(id) {
     if (id === 'desk') {
       inv.desk = true;
-      msg(`課桌上壓著一張泛黃紙條，上面用黑筆寫著：<br><span class="red">「不要回頭。鑰匙在黑板粉筆溝槽裡。」</span>`, [{ t: "記住了", f: hideMsg }]);
+      msg(`課桌上壓著一張泛黃紙條：<br><span class="red">「不要回頭。鑰匙在黑板粉筆溝槽裡。」</span>`, [{ t: "記住了", f: hideMsg }]);
     } else if (id === 'board') {
       if (!inv.desk) {
         msg(`黑板上用暗紅粉筆寫著：<br><span class="red">「你們都還在嗎？我一直在這裡等你們——${uName}」</span>`, [{ t: "後退", f: hideMsg }]);
         beep(-1, 130, 0.5, 'sawtooth', 0, 0.18);
       } else {
         inv.key = true;
-        msg(`你在黑板溝槽摸到一把冰冷的鐵鑰匙！<br>就在同時，<span class="red">左側月光窗戶傳來指甲刮玻璃的聲音</span>，千萬別過去看。`, [{ t: "快去開門", f: hideMsg }]);
+        msg(`你在黑板溝槽摸到一把冰冷的鐵鑰匙！<br>同時<span class="red">左側月光窗戶傳來指甲刮玻璃聲</span>，千萬別過去看。`, [{ t: "快去開門", f: hideMsg }]);
         beep(-1, 160, 0.4, 'square', 0, 0.25);
       }
     } else if (id === 'win') {
@@ -300,7 +190,7 @@
     } else if (id === 'hide') {
       inv.hid = true;
       beep(0, 60, 0.5, 'sine', 0, 0.4);
-      msg(`你屏住呼吸縮進 302 教室半開的門縫陰影裡。一個長髮黑影拖著腳步從你面前走過，停在安全門前幾秒後消失在黑暗中……`, [{ t: "趁現在衝向安全門", f: hideMsg }]);
+      msg(`你屏住呼吸縮進 302 教室半開的門縫陰影裡。長髮黑影拖著腳步走過，消失在黑暗中……`, [{ t: "趁現在衝向安全門", f: hideMsg }]);
     } else if (id === 'exit') {
       if (!inv.hid) {
         jumpscare(`你沒有躲起來，直接在走廊被她撞見了，${uName}！`);
@@ -312,12 +202,10 @@
       }
     }
   }
-
   function jumpscare(txt) {
     if (dead) return;
     dead = true;
-    const low = document.getElementById('chk-safe').checked;
-    const sc = document.getElementById('scare');
+    const low = document.getElementById('chk-safe').checked, sc = document.getElementById('scare');
     document.getElementById('scare-txt').innerText = txt;
     sc.style.display = 'flex';
     beep(0, 760, 1.0, 'sawtooth', 0, low ? 0.15 : 0.45);
@@ -331,7 +219,6 @@
       over("【你留在了學校】", `隔天早自習，同學們發現教室最後一排多了一張沒人坐過的課桌椅。`);
     }, 1800);
   }
-
   function over(h, p) {
     dead = true;
     go('pg-end');
