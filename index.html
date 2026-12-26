@@ -2,337 +2,205 @@
 <html lang="zh-Hant-TW">
 <head>
 <meta charset="utf-8">
-<title>晚自習</title>
+<title>晚自習 - 終極死鬥版</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<link rel="stylesheet" href="https://googleapis.com">
 <style>
-  * { box-sizing: border-box; user-select: none; }
-  body, html { margin: 0; padding: 0; width: 100%; height: 100%; background: #050403; color: #d8d0c5; font-family: 'Noto Serif TC', serif; overflow: hidden; }
-  canvas { display: block; position: fixed; inset: 0; z-index: 1; }
-  .screen { position: fixed; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: center; padding: 24px; text-align: center; background: #050403; z-index: 30; }
-  .screen.on { display: flex; }
-  .col { max-width: 460px; width: 100%; display: flex; flex-direction: column; align-items: center; }
-  h1 { color: #b81d1d; letter-spacing: 0.35em; font-size: 2rem; margin-bottom: 14px; }
-  p { line-height: 2; color: #b5ada2; font-size: 1rem; margin: 6px 0; }
-  .dim { color: #6e685f; font-size: 0.86rem; }
-  .check, .range { margin-top: 12px; color: #8c847a; font-size: 0.92rem; cursor: pointer; }
-  .row { display: flex; gap: 12px; margin-top: 16px; }
-  button { margin-top: 16px; padding: 10px 26px; background: transparent; color: #e2dad0; border: 1px solid #4a443d; font-size: 1rem; letter-spacing: 0.25em; cursor: pointer; font-family: inherit; }
-  button:hover { border-color: #b81d1d; color: #fff; background: rgba(184,29,29,0.2); }
-  button.ghost { border-color: #2e2a25; color: #8c847a; }
-  input[type="text"] { background: transparent; border: none; border-bottom: 1px solid #524b43; color: #fff; padding: 8px; font-size: 1.2rem; text-align: center; margin: 14px 0; outline: none; font-family: 'LXGW WenKai TC', serif; letter-spacing: 0.3em; }
-  .mark { font-size: 4.2rem; font-weight: 900; letter-spacing: 0.2em; color: #e8e0d5; text-shadow: 0 0 25px rgba(184,29,29,0.5); margin-bottom: 10px; }
-  .mark b:first-child { color: #b81d1d; }
-  #vignette { position: fixed; inset: 0; pointer-events: none; z-index: 5; background: radial-gradient(circle, transparent 45%, rgba(0,0,0,0.88) 100%); }
-  #hud { position: fixed; inset: 0; pointer-events: none; z-index: 10; display: none; }
-  #dot { position: absolute; top: 50%; left: 50%; width: 4px; height: 4px; background: rgba(255,255,255,0.65); border-radius: 50%; transform: translate(-50%, -50%); }
-  #act { position: absolute; top: 55%; left: 50%; transform: translateX(-50%); color: #f0e6d8; font-size: 1rem; letter-spacing: 0.15em; text-shadow: 0 0 8px #000; }
-  #hour { position: absolute; top: 18px; left: 22px; color: #8c847a; font-size: 0.95rem; letter-spacing: 0.2em; }
-  #goal { position: absolute; top: 18px; right: 22px; color: #8c847a; font-size: 0.95rem; letter-spacing: 0.15em; }
-  #cap { position: absolute; bottom: 32px; left: 50%; transform: translateX(-50%); width: 88%; max-width: 580px; text-align: center; color: #e6dfd5; font-size: 1.05rem; line-height: 1.9; text-shadow: 0 2px 8px #000; }
-  #paper { background: rgba(5,4,3,0.9); z-index: 28; }
-  .sheet { background: #dfd5c5; color: #1c1915; padding: 30px 26px; max-width: 400px; width: 90%; font-family: 'LXGW WenKai TC', serif; font-size: 1.15rem; line-height: 2.1; box-shadow: 0 0 40px #000; border: 1px solid #8a7f70; text-align: left; }
-  #subliminal { position: fixed; inset: 0; z-index: 45; display: none; background: #000 url('OIG2.jfif') center/cover no-repeat; filter: contrast(1.5); pointer-events: none; }
-  #jumpscare { position: fixed; inset: 0; background: #000; z-index: 50; display: none; align-items: center; justify-content: center; flex-direction: column; }
-  #scare-pic { width: 100vw; height: 84vh; object-fit: cover; animation: shake 0.05s infinite; filter: contrast(1.25); }
-  @keyframes shake { 0%{transform:translate(10px,8px) scale(1.08)} 50%{transform:translate(-10px,-8px) scale(1.18)} 100%{transform:translate(8px,-8px) scale(1.08)} }
+  *{box-sizing:border-box;user-select:none}
+  body,html{margin:0;padding:0;width:100%;height:100%;background:#030202;color:#d8d0c5;font-family:"Microsoft JhengHei",serif;overflow:hidden}
+  canvas{display:block;position:fixed;inset:0;z-index:1}
+  .screen{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;background:#030202;z-index:30}
+  .screen.on{display:flex}
+  h1{color:#b81d1d;letter-spacing:.2em;font-size:2rem;margin-bottom:12px}
+  p{line-height:1.9;color:#b5ada2;font-size:1rem;margin:6px 0}
+  button{margin-top:16px;padding:10px 26px;background:transparent;color:#e2dad0;border:1px solid #4a443d;font-size:1rem;letter-spacing:.2em;cursor:pointer;font-family:inherit}
+  button:hover{border-color:#b81d1d;color:#fff;background:rgba(184,29,29,.25)}
+  input[type="text"]{background:transparent;border:none;border-bottom:1px solid #524b43;color:#fff;padding:8px;font-size:1.2rem;text-align:center;margin:14px 0;outline:none}
+  .mark{font-size:4rem;font-weight:900;letter-spacing:.18em;color:#e8e0d5;margin-bottom:8px}
+  .mark b:first-child{color:#b81d1d}
+  #vignette{position:fixed;inset:0;pointer-events:none;z-index:5;background:radial-gradient(circle,transparent 36%,rgba(0,0,0,.95) 100%)}
+  #tint{position:fixed;inset:0;pointer-events:none;z-index:6;background:rgba(180,0,0,0)}
+  #hud{position:fixed;inset:0;pointer-events:none;z-index:10;display:none}
+  #dot{position:absolute;top:50%;left:50%;width:5px;height:5px;background:#fff;border-radius:50%;transform:translate(-50%,-50%)}
+  #act{position:absolute;top:55%;left:50%;transform:translateX(-50%);color:#fff3cc;font-size:1.1rem;font-weight:bold;text-shadow:0 0 8px #000}
+  #hour{position:absolute;top:18px;left:22px;font-size:1rem;font-weight:bold;text-shadow:0 0 6px #000}
+  #goal{position:absolute;top:18px;right:22px;font-size:1rem;text-shadow:0 0 6px #000}
+  #hp-bars{position:absolute;top:54px;left:50%;transform:translateX(-50%);width:88%;max-width:520px;display:none;gap:16px}
+  .hp-box{flex:1;background:rgba(0,0,0,.75);border:1px solid #555;padding:8px 12px;text-align:left}
+  .hp-fill{height:10px;background:#d91e1e;width:100%;transition:width .15s;margin-top:4px}
+  #cap{position:absolute;bottom:30px;left:50%;transform:translateX(-50%);width:90%;max-width:580px;text-align:center;color:#ffdddd;font-size:1.1rem;font-weight:bold;text-shadow:0 2px 8px #000}
+  #jumpscare{position:fixed;inset:0;background:#000;z-index:50;display:none;align-items:center;justify-content:center;flex-direction:column}
+  #scare-pic{width:100vw;height:80vh;object-fit:cover;animation:shake .05s infinite}
+  @keyframes shake{0%{transform:translate(10px,8px) scale(1.08)}50%{transform:translate(-10px,-8px) scale(1.18)}100%{transform:translate(8px,-8px) scale(1.08)}}
 </style>
 <script>
-  (function() {
-    var s = document.createElement('script');
-    s.src = ['https:/', 'cdnjs' + '.cloudflare' + '.com', 'ajax', 'libs', 'three.js', 'r128', 'three.min.js'].join('/');
-    document.head.appendChild(s);
-  })();
+(function(){var s=document.createElement('script');s.src=['https:/','cdnjs'+'.cloudflare'+'.com','ajax','libs','three.js','r128','three.min.js'].join('/');document.head.appendChild(s);})();
+
 </script>
 </head>
 <body>
-<div id="vignette"></div>
-<section id="warn" class="screen on"><div class="col">
-  <h1>開始之前</h1>
-  <p>這是恐怖遊戲，建議 15 歲以上再玩。遊戲中有突然的巨響、閃光和驚嚇畫面。</p>
-  <p>如果你有心臟病、癲癇，或懷孕中，請不要玩。</p>
-  <p class="dim">故事、學校和人物都是虛構的，圖片和人聲由 AI 產生。</p>
-  <label class="check"><input type="checkbox" id="calm"> 降低閃光</label>
-  <button onclick="go('sign')">我已了解</button>
-</div></section>
-
-<section id="sign" class="screen"><div class="col">
-  <h1>簽到簿</h1>
-  <p>進門之前，請寫下你的名字。</p>
-  <input id="name" type="text" maxlength="6" placeholder="輸入名字">
-  <p class="dim">名字只留在你的瀏覽器，不會送到任何地方。</p>
-  <button onclick="saveSign()">簽名</button>
-</div></section>
-
-<section id="ear" class="screen"><div class="col">
-  <h1>戴上耳機</h1>
-  <p>請把音量調到剛好聽得見這句悄悄話。聲音會先在左邊，再到右邊。</p>
-  <label class="range">音量 <input type="range" id="vol0" min="0" max="1.4" step="0.05" value="1"></label>
-  <div class="row"><button class="ghost" onclick="testEar()">再聽一次</button><button onclick="go('title')">聽得見</button></div>
-</div></section>
-
-<section id="title" class="screen">
-  <div class="mark"><b>晚</b><b>自習</b></div>
-  <div class="col">
-    <p>今晚學校送煞，不要回頭。<br>你不應該留下來。</p>
-    <button onclick="startGame()">進門</button>
-    <p class="dim">WASD 移動｜滑鼠轉視角｜E 互動｜F 手電筒</p>
-  </div>
-</section>
-
-<section id="pause" class="screen" style="background:rgba(5,4,3,0.88);"><div class="col">
-  <h1>暫停</h1>
-  <label class="range">視角速度 <input type="range" id="sens" min="0.4" max="2.2" step="0.1" value="1"></label>
-  <label class="check"><input type="checkbox" id="calm2"> 降低閃光</label>
-  <div class="row"><button onclick="lockPtr()">繼續</button><button class="ghost" onclick="location.reload()">回到標題</button></div>
-</div></section>
-
-<section id="paper" class="screen" onclick="closePaper()">
-  <div class="sheet"><div id="ptext"></div></div>
-  <p class="dim" style="margin-top:14px;">按 E 或點一下，收起來</p>
-</section>
-
-<div id="subliminal"></div>
-<div id="hud">
-  <div id="dot"></div><div id="act"></div>
-  <div id="hour">戌時・一輪</div><div id="goal">手電筒：開啟 (F)</div><div id="cap"></div>
-</div>
-
-<div id="jumpscare">
-  <img id="scare-pic" src="OIG2.jfif" alt="">
-  <p id="scare-msg" style="color:#d91e1e; font-size:1.45rem; margin-top:12px; letter-spacing:0.25em;"></p>
-</div>
-
-<section id="end" class="screen"><div class="col">
-  <h1 id="eh"></h1><p id="et"></p>
-  <div class="row"><button onclick="location.reload()">再進門一次</button></div>
-</div></section>
+<div id="vignette"></div><div id="tint"></div>
+<section id="warn" class="screen on"><h1>開始之前</h1><p>包含高壓追逐、突發巨響、貼臉驚嚇與格鬥死鬥。</p><label><input type="checkbox" id="calm"> 降低閃光</label><button onclick="go('sign')">我已了解</button></section>
+<section id="sign" class="screen"><h1>簽到簿</h1><p>請寫下你的名字。</p><input id="name" type="text" maxlength="6" placeholder="輸入名字"><button onclick="saveSign()">簽名</button></section>
+<section id="ear" class="screen"><h1>戴上耳機</h1><p>調整音量，準備進入晚自習。</p><label>音量 <input type="range" id="vol0" min="0" max="1" step="0.05" value="0.85"></label><div><button onclick="testEar()">試聽</button> <button onclick="sfxChase.pause();go('title')">聽得見</button></div></section>
+<section id="title" class="screen"><div class="mark"><b>晚</b><b>自習</b></div><p>第二扇門後死命狂奔，第四段撿起短刀，<br>推開第五扇門在明亮格鬥台與她決一死戰！</p><button onclick="startGame()">進門</button></section>
+<section id="pause" class="screen" style="background:rgba(3,2,2,.9)"><h1>暫停</h1><label>視角速度 <input type="range" id="sens" min="0.4" max="2.2" step="0.1" value="1"></label><div><button onclick="document.body.requestPointerLock()">繼續</button> <button onclick="location.reload()">回標題</button></div></section>
+<div id="hud"><div id="dot"></div><div id="act"></div><div id="hour">第一段走廊</div><div id="goal">F 開關手電筒</div><div id="hp-bars"><div class="hp-box"><span id="p-txt">你的血量：100</span><div class="hp-fill" id="p-bar" style="background:#2ea043"></div></div><div class="hp-box"><span id="g-txt">怨靈血量：100</span><div class="hp-fill" id="g-bar"></div></div></div><div id="cap"></div></div>
+<div id="jumpscare"><img id="scare-pic" src="OIG2.jfif"><p id="scare-msg" style="color:#ff2222;font-size:1.6rem;font-weight:bold;margin-top:14px"></p></div>
+<section id="end" class="screen"><h1 id="eh"></h1><p id="et" style="font-size:1.2rem;color:#ffdddd"></p><button onclick="location.reload()">再挑戰一次</button></section>
 
 <script>
-  const HOURS = ["戌時・一輪", "亥時・二輪", "子時・三輪", "丑時・四輪", "寅時・五輪", "卯時・終輪"];
-  let pName = "同學", scene, camera, renderer, flashlight, texLoader, ac = null, curTarget = null, texTerrazzo, texGreenWall, texRope;
-  let keys = {}, yaw = 0, pitch = 0, items = [], walls = [], loop = 0, lightOn = true, gameOver = false, lastTime = 0, paperOpen = false, readNote = false, dangerBehind = false;
+const sfxIntro=new Audio('arctsound-horror-intro-615556.mp3');sfxIntro.loop=true;
+const sfxChase=new Audio('audioatlanta-evil-jingle-christmas-horror-trailer-short-2-635739.mp3');sfxChase.loop=true;
+const sfxHit=new Audio('universfield-horror-impact-hit-567238.mp3');
+let pName="同學",scene,camera,renderer,flash,fTgt,curTgt=null,ghost=null,knife=null,mats={},keys={};
+let yaw=0,pitch=0,fYaw=0,fPitch=0,items=[],walls=[],stage=1,lightOn=true,gameOver=false,lastT=0,bob=0,corner=false,hasKnife=false;
+let pHP=100,gHP=100,slash=0,atkCD=0,hitCD=0;
 
-  function go(id) {
-    document.querySelectorAll('.screen').forEach(s => s.classList.remove('on'));
-    if (id) document.getElementById(id).classList.add('on');
-    if (id === 'ear') testEar();
+const vol=()=>parseFloat(document.getElementById('vol0').value||0.85);
+function playSfx(a,s=1){try{a.pause();a.currentTime=0;a.volume=Math.min(1,vol()*s);a.play().catch(()=>{});}catch(e){}}
+function go(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));if(id)document.getElementById(id).classList.add('on');if(id==='ear')testEar();}
+function saveSign(){const v=document.getElementById('name').value.trim();if(!v)return alert("請輸入名字");pName=v;go('ear');}
+function testEar(){playSfx(sfxChase,0.75);}
+function speak(t){if('speechSynthesis'in window){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='zh-TW';u.pitch=0.65;u.volume=vol();speechSynthesis.speak(u);}}
+function say(t){const c=document.getElementById('cap');c.innerText=t;clearTimeout(window.ct);window.ct=setTimeout(()=>c.innerText='',5000);}
+
+function makeMats(){
+  const mk=(bg,fg,n)=>{const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');g.fillStyle=bg;g.fillRect(0,0,256,256);for(let i=0;i<n;i++){g.fillStyle=fg[i%fg.length];g.fillRect(Math.random()*256,Math.random()*256,4,4);}const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(6,6);return t;};
+  mats.floor=new THREE.MeshStandardMaterial({map:mk('#24221e',['#47433c','#12110e'],2500),roughness:.65});
+  mats.green=new THREE.MeshStandardMaterial({map:mk('#1d3d2b',['#0a0c0a','#4b443a'],900),roughness:.85});
+  mats.wall=new THREE.MeshStandardMaterial({map:mk('#524d44',['#12100e','#5f584e'],1200),roughness:.9});
+  mats.rope=new THREE.MeshStandardMaterial({color:0x7d5834,roughness:.9});
+  mats.wood=new THREE.MeshStandardMaterial({color:0x3b2414,roughness:.75});
+  mats.ceil=new THREE.MeshStandardMaterial({color:0x12100e,roughness:.95});
+  mats.blade=new THREE.MeshStandardMaterial({color:0xdbeeff,metalness:.85,roughness:.2,emissive:0x224466});
+  mats.gold=new THREE.MeshStandardMaterial({color:0xd4af37,metalness:.7,roughness:.3});
+}
+
+function startGame(){
+  if(typeof THREE==='undefined')return alert("載入中，請等2秒再按進門");
+  go(null);document.getElementById('hud').style.display='block';playSfx(sfxIntro,0.65);
+  makeMats();scene=new THREE.Scene();
+  camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,0.1,45);
+  renderer=new THREE.WebGLRenderer({antialias:true});renderer.setSize(innerWidth,innerHeight);
+  document.body.appendChild(renderer.domElement);
+  flash=new THREE.SpotLight(0xfff1dc,4.5,25,Math.PI/4,0.78,1);fTgt=new THREE.Object3D();
+  knife=new THREE.Group();
+  const b=new THREE.Mesh(new THREE.BoxGeometry(.03,.42,.08),mats.blade);b.position.y=.22;
+  const g=new THREE.Mesh(new THREE.BoxGeometry(.08,.03,.16),mats.gold);
+  const h=new THREE.Mesh(new THREE.CylinderGeometry(.025,.025,.14,8),mats.wood);h.position.y=-.08;
+  knife.add(b,g,h);knife.position.set(.32,-.26,-.48);knife.rotation.set(.35,-.2,.15);knife.visible=false;
+  camera.add(knife);document.body.requestPointerLock();lastT=performance.now();requestAnimationFrame(animate);buildStage();
+}
+
+document.addEventListener('pointerlockchange',()=>{const l=document.pointerLockElement===document.body;if(!l&&!gameOver)go('pause');else if(l)go(null);});
+document.addEventListener('mousemove',e=>{if(document.pointerLockElement===document.body&&Math.abs(e.movementX)<150){const s=parseFloat(document.getElementById('sens').value||1)*.0021;yaw-=e.movementX*s;pitch=Math.max(-1.15,Math.min(1.15,pitch-e.movementY*s));}});
+addEventListener('mousedown',e=>{if(document.pointerLockElement===document.body&&e.button===0&&!gameOver&&stage===5)slashAtk();});
+addEventListener('resize',()=>{if(camera&&renderer){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);}});
+addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='KeyF'&&!gameOver&&flash&&stage<5){lightOn=!lightOn;flash.intensity=lightOn?4.5:0;}if(e.code==='KeyE'&&!gameOver){if(stage===5)slashAtk();else if(curTgt)curTgt.act();}});
+addEventListener('keyup',e=>keys[e.code]=false);
+
+function box(x,y,z,w,h,d,m,wFlag=true){const mesh=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);mesh.position.set(x,y,z);scene.add(mesh);if(wFlag)walls.push({minX:x-w/2-.35,maxX:x+w/2+.35,minZ:z-d/2-.35,maxZ:z+d/2+.35});return mesh;}
+function spawnGhost(){ghost=new THREE.Mesh(new THREE.PlaneGeometry(1.4,2.3),new THREE.MeshBasicMaterial({map:new THREE.TextureLoader().load('OIG2.jfif'),side:THREE.DoubleSide}));ghost.position.set(0,1.15,11.7);scene.add(ghost);}
+
+function buildCorridor(){
+  while(scene.children.length>0)scene.remove(scene.children[0]);
+  walls=[];items=[];ghost=null;corner=false;scene.fog=new THREE.FogExp2(0x030202,0.11);
+  camera.position.set(0,1.62,10.2);yaw=pitch=fYaw=fPitch=0;
+  scene.add(new THREE.AmbientLight(0x22201c,0.4),camera,flash,fTgt);flash.target=fTgt;flash.intensity=lightOn?4.5:0;
+  box(6,-.1,2,22,.2,24,mats.floor,false);box(6,3.5,2,22,.2,24,mats.ceil,false);
+  box(-1.8,.6,2,.25,1.2,20,mats.green);box(-1.8,2.35,2,.25,2.3,20,mats.wall);
+  box(1.8,.6,4.8,.25,1.2,14.4,mats.green);box(1.8,2.35,4.8,.25,2.3,14.4,mats.wall);
+  box(0,1.75,12,3.8,3.5,.3,mats.wall);box(6,.6,-7.2,16,1.2,.25,mats.green);box(6,2.35,-7.2,16,2.3,.25,mats.wall);
+  box(8,.6,-2.4,12.4,1.2,.25,mats.green);box(8,2.35,-2.4,12.4,2.3,.25,mats.wall);box(14.2,1.75,-4.8,.3,3.5,5,mats.wall);
+  const c=new THREE.CatmullRomCurve3([new THREE.Vector3(-.2,.025,9.5),new THREE.Vector3(.35,.025,5.5),new THREE.Vector3(-.3,.025,1),new THREE.Vector3(.25,.025,-3.5),new THREE.Vector3(2.8,.025,-5.2),new THREE.Vector3(7.5,.025,-4.5),new THREE.Vector3(12.5,.025,-4.9)]);
+  scene.add(new THREE.Mesh(new THREE.TubeGeometry(c,64,.024,8,false),mats.rope));
+  return box(14,1.35,-4.8,.14,2.65,2.1,mats.wood,false);
+}
+
+function buildStage(){
+  const door=buildCorridor();
+  if(stage===1){document.getElementById('hour').innerText="第一段走廊";say("沿草繩往前右轉，按 E 推開第一扇門。");items.push({mesh:door,label:"按 E 推開第一扇門",act:()=>{playSfx(sfxHit,.5);stage=2;buildStage();}});}
+  else if(stage===2){document.getElementById('hour').innerText="第二段走廊";say("前面是第二扇門……推開後死命往前跑，千萬別回頭！");items.push({mesh:door,label:"按 E 推開第二扇門（小心！）",act:()=>{sfxIntro.pause();playSfx(sfxHit,.85);playSfx(sfxChase,.95);stage=3;buildStage();}});}
+  else if(stage===3){document.getElementById('hour').innerText="第三段・亡命追逐！";say("她在身後追來了！！按住 W 衝向第三扇門，絕對別回頭！！");spawnGhost();items.push({mesh:door,label:"按 E 衝進第三扇門！！",act:()=>{playSfx(sfxHit,.6);stage=4;buildStage();}});}
+  else if(stage===4){
+    document.getElementById('hour').innerText="第四段・奪刀反擊！";say("轉角地板上插著短刀！快撿起刀衝去開第五扇門！！");spawnGhost();
+    const fk=new THREE.Group();fk.add(new THREE.Mesh(new THREE.BoxGeometry(.06,.6,.14),mats.blade),new THREE.Mesh(new THREE.BoxGeometry(.14,.05,.25),mats.gold));
+    fk.position.set(1.2,.35,-4.6);fk.rotation.set(.3,.5,.4);scene.add(fk);
+    items.push({mesh:fk,label:"按 E 拔起地板上的驅魔短刀！！",act:()=>{hasKnife=true;fk.visible=false;knife.visible=true;playSfx(sfxHit,.7);say("短刀到手了！！快衝去推開盡頭的第五扇門！！");}});
+    items.push({mesh:door,label:"按 E 推開第五扇門（決戰！）",act:()=>{if(!hasKnife)return say("不能空手進去！轉角地板上有短刀，快撿起來！");stage=5;buildArena();}});
   }
-  function saveSign() {
-    const v = document.getElementById('name').value.trim();
-    if (!v) { alert("請先在簽到簿寫下名字。"); return; }
-    pName = v; go('ear');
-  }
-  function whisper(text) {
-    if ('speechSynthesis' in window) {
-      window.speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(text);
-      u.lang = 'zh-TW'; u.pitch = 0.52; u.rate = 0.72;
-      u.volume = Math.min(1, parseFloat(document.getElementById('vol0').value || 1));
-      window.speechSynthesis.speak(u);
+}
+
+function buildArena(){
+  while(scene.children.length>0)scene.remove(scene.children[0]);
+  walls=[];items=[];document.getElementById('vignette').style.display='none';document.getElementById('tint').style.background='rgba(180,0,0,0)';
+  document.getElementById('hour').innerText="第五段・格鬥台死鬥！";document.getElementById('goal').innerText="左鍵 / E 揮刀砍殺！";document.getElementById('hp-bars').style.display='flex';
+  say("全場探照燈開啟！現在可以自由轉身了！按【滑鼠左鍵】或【E】揮刀砍死她！");
+  scene.fog=null;scene.background=new THREE.Color(0xdbe4ee);flash.intensity=0;
+  scene.add(new THREE.HemisphereLight(0xffffff,0xe8e8e8,2.5));
+  [[-4,-4],[4,-4],[-4,4],[4,4]].forEach(p=>{const l=new THREE.PointLight(0xffffff,1.5,35);l.position.set(p[0],6.5,p[1]);scene.add(l);});
+  camera.position.set(0,1.65,5.5);yaw=pitch=0;scene.add(camera);
+  const bf=new THREE.MeshStandardMaterial({color:0x968573,roughness:.4}),bw=new THREE.MeshStandardMaterial({color:0xc2bdb5,roughness:.7});
+  box(0,-.2,0,14,.4,14,bf,false);box(0,1.2,-7.2,14.5,2.4,.4,bw,true);box(0,1.2,7.2,14.5,2.4,.4,bw,true);box(-7.2,1.2,0,.4,2.4,14.5,bw,true);box(7.2,1.2,0,.4,2.4,14.5,bw,true);
+  [[-6.5,-6.5],[6.5,-6.5],[-6.5,6.5],[6.5,6.5]].forEach(p=>box(p[0],1.3,p[1],.35,2.6,.35,mats.gold,false));
+  [0.6,1.1,1.6].forEach(h=>{box(0,h,-6.5,13,.05,.05,mats.rope,false);box(0,h,6.5,13,.05,.05,mats.rope,false);box(-6.5,h,0,.05,.05,13,mats.rope,false);box(6.5,h,0,.05,.05,13,mats.rope,false);});
+  ghost=new THREE.Mesh(new THREE.PlaneGeometry(1.6,2.5),new THREE.MeshBasicMaterial({map:new THREE.TextureLoader().load('OIG2.jfif'),side:THREE.DoubleSide}));
+  ghost.position.set(0,1.25,-4.5);scene.add(ghost);
+}
+
+function slashAtk(){
+  if(atkCD>0||gameOver)return;atkCD=24;slash=1;playSfx(sfxHit,.45);
+  if(ghost){
+    const d=ghost.position.distanceTo(camera.position),toG=new THREE.Vector3().subVectors(ghost.position,camera.position).normalize(),lk=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw)).normalize();
+    if(d<3.5&&toG.dot(lk)>.4){
+      gHP=Math.max(0,gHP-20);document.getElementById('g-txt').innerText=`怨靈血量：${gHP}`;document.getElementById('g-bar').style.width=`${gHP}%`;
+      ghost.position.addScaledVector(toG,2.2);ghost.material.color.setHex(0xff3333);setTimeout(()=>{if(ghost)ghost.material.color.setHex(0xffffff);},180);
+      if(gHP<=0){gameOver=true;sfxChase.pause();document.exitPointerLock();document.getElementById('hud').style.display='none';playSfx(sfxHit,1);go('end');document.getElementById('eh').innerText="【斬妖除魔・大獲全勝！】";document.getElementById('et').innerText=`太猛了 ${pName}！你在格鬥台上親手斬殺了怨靈！`;}
     }
   }
-  function beep(pan, freq, dur, type='sine', delay=0, vol=0.22) {
-    if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)();
-    if (ac.state === 'suspended') ac.resume();
-    const m = parseFloat(document.getElementById('vol0').value || 1);
-    const o = ac.createOscillator(), g = ac.createGain(), p = ac.createStereoPanner();
-    o.type = type; o.frequency.setValueAtTime(freq, ac.currentTime + delay); p.pan.value = pan;
-    g.gain.setValueAtTime(0.001, ac.currentTime + delay);
-    g.gain.exponentialRampToValueAtTime(Math.max(0.001, vol * m), ac.currentTime + delay + 0.03);
-    g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + delay + dur);
-    o.connect(p).connect(g).connect(ac.destination);
-    o.start(ac.currentTime + delay); o.stop(ac.currentTime + delay + dur + 0.05);
-  }
-  function testEar() {
-    beep(-1, 190, 0.4, 'sine', 0, 0.25); beep(1, 150, 0.5, 'triangle', 0.65, 0.25);
-    whisper(`${pName}，今晚學校送煞，不要回頭。`);
-  }
-  function isCalm() { return document.getElementById('calm').checked || document.getElementById('calm2').checked; }
+}
 
-  // 程序化生成《草繩》等級寫實材質（台灣磨石子地、斑駁綠油漆牆裙、粗麻草繩）
-  function makeTextures() {
-    const c1 = document.createElement('canvas'); c1.width = c1.height = 256; const g1 = c1.getContext('2d');
-    g1.fillStyle = '#262420'; g1.fillRect(0, 0, 256, 256);
-    for (let i = 0; i < 1800; i++) {
-      g1.fillStyle = ['#3d3a34', '#161512', '#524e46'][i % 3];
-      g1.fillRect(Math.random()*256, Math.random()*256, 2, 2);
+function killPlayer(){
+  if(gameOver)return;gameOver=true;sfxIntro.pause();sfxChase.pause();document.exitPointerLock();document.getElementById('hud').style.display='none';document.getElementById('tint').style.background='rgba(180,0,0,0)';
+  const txt="你跑太慢了 跑快點吧小子!",js=document.getElementById('jumpscare');document.getElementById('scare-msg').innerText=txt;js.style.display='flex';playSfx(sfxHit,1);speak(txt);
+  if(!document.getElementById('calm').checked){let c=0;const iv=setInterval(()=>{js.style.background=c++%2===0?'#800':'#000';if(c>12)clearInterval(iv);},70);}
+  setTimeout(()=>{js.style.display='none';go('end');document.getElementById('eh').innerText="【你死了】";document.getElementById('et').innerText=txt;},2400);
+}
+
+function animate(now){
+  if(gameOver)return;requestAnimationFrame(animate);
+  const dt=Math.min((now-lastT)/16.67,2.5);lastT=now;
+  camera.rotation.order='YXZ';camera.rotation.y=yaw;camera.rotation.x=pitch;
+  if(atkCD>0)atkCD-=dt;if(hitCD>0)hitCD-=dt;
+  if(slash>0){slash=Math.max(0,slash-.09*dt);knife.rotation.x=.35-Math.sin(slash*Math.PI)*1.4;knife.position.z=-.48-Math.sin(slash*Math.PI)*.25;}
+  if((stage===3||stage===4)&&Math.abs(Math.sin(yaw/2))>.8)return killPlayer();
+  const spd=(stage>=3?.088:.075)*dt,fw=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw)),rt=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));
+  let nx=camera.position.x,nz=camera.position.z,mv=false;
+  if(keys['KeyW']){nx+=fw.x*spd;nz+=fw.z*spd;mv=true;}if(keys['KeyS']){nx-=fw.x*spd;nz-=fw.z*spd;mv=true;}
+  if(keys['KeyA']){nx-=rt.x*spd;nz-=rt.z*spd;mv=true;}if(keys['KeyD']){nx+=rt.x*spd;nz+=rt.z*spd;mv=true;}
+  if(!walls.some(w=>nx>w.minX&&nx<w.maxX&&nz>w.minZ&&nz<w.maxZ)){camera.position.x=nx;camera.position.z=nz;}
+  if(mv){bob+=.16*dt;camera.position.y=1.62+Math.sin(bob)*.045;}else camera.position.y+=(1.62-camera.position.y)*.1;
+  if(stage<5){fYaw+=(yaw-fYaw)*.18*dt;fPitch+=(pitch-fPitch)*.18*dt;flash.position.set(camera.position.x+Math.cos(yaw)*.16,camera.position.y-.18,camera.position.z-Math.sin(yaw)*.16);fTgt.position.set(flash.position.x-Math.sin(fYaw)*Math.cos(fPitch)*5,flash.position.y+Math.sin(fPitch)*5,flash.position.z-Math.cos(fYaw)*Math.cos(fPitch)*5);}
+  if((stage===3||stage===4)&&ghost){
+    const tp=corner?camera.position:new THREE.Vector3(0,1.15,-4.8);if(!corner&&ghost.position.z<=-4.6)corner=true;
+    const d=new THREE.Vector3().subVectors(tp,ghost.position);d.y=0;d.normalize();const gs=(stage===4?.074:.078)*dt;
+    ghost.position.x+=d.x*gs;ghost.position.z+=d.z*gs;ghost.lookAt(camera.position.x,1.15,camera.position.z);
+    const dist=ghost.position.distanceTo(camera.position);document.getElementById('tint').style.background=dist<7?`rgba(180,0,0,${Math.min(.55,(7-dist)/11)})`:'rgba(180,0,0,0)';
+    if(dist<1.35)return killPlayer();
+  }
+  if(stage===5&&ghost){
+    const d=new THREE.Vector3().subVectors(camera.position,ghost.position);d.y=0;d.normalize();
+    ghost.position.x+=d.x*.052*dt;ghost.position.z+=d.z*.052*dt;ghost.lookAt(camera.position.x,1.25,camera.position.z);
+    if(ghost.position.distanceTo(camera.position)<1.5&&hitCD<=0){
+      hitCD=45;pHP=Math.max(0,pHP-25);document.getElementById('p-txt').innerText=`你的血量：${pHP}`;document.getElementById('p-bar').style.width=`${pHP}%`;playSfx(sfxHit,.65);
+      document.getElementById('tint').style.background='rgba(200,0,0,.45)';setTimeout(()=>document.getElementById('tint').style.background='rgba(180,0,0,0)',200);
+      if(pHP<=0)return killPlayer();
     }
-    texTerrazzo = new THREE.CanvasTexture(c1); texTerrazzo.wrapS = texTerrazzo.wrapT = THREE.RepeatWrapping; texTerrazzo.repeat.set(3, 18);
-
-    const c2 = document.createElement('canvas'); c2.width = c2.height = 256; const g2 = c2.getContext('2d');
-    g2.fillStyle = '#1b3828'; g2.fillRect(0, 0, 256, 256);
-    for (let i = 0; i < 650; i++) {
-      g2.fillStyle = i % 2 === 0 ? 'rgba(10,12,10,0.35)' : 'rgba(65,60,52,0.25)';
-      g2.fillRect(Math.random()*256, Math.random()*256, Math.random()*14, Math.random()*8);
-    }
-    texGreenWall = new THREE.CanvasTexture(c2); texGreenWall.wrapS = texGreenWall.wrapT = THREE.RepeatWrapping; texGreenWall.repeat.set(14, 1);
-
-    const c3 = document.createElement('canvas'); c3.width = 64; c3.height = 256; const g3 = c3.getContext('2d');
-    g3.fillStyle = '#6e4e2e'; g3.fillRect(0, 0, 64, 256);
-    g3.strokeStyle = '#3b2612'; g3.lineWidth = 5;
-    for (let y = -32; y < 280; y += 16) { g3.beginPath(); g3.moveTo(0, y); g3.lineTo(64, y + 24); g3.stroke(); }
-    texRope = new THREE.CanvasTexture(c3); texRope.wrapS = texRope.wrapT = THREE.RepeatWrapping; texRope.repeat.set(1, 45);
   }
-
-  function startGame() {
-    if (typeof THREE === 'undefined') { alert("場景載入中，請等 2 秒再按進門！"); return; }
-    go(null); document.getElementById('hud').style.display = 'block';
-    init3D(); lockPtr();
-    setInterval(() => { if (!gameOver) { beep(0, 52, 0.16, 'sine', 0, 0.22); beep(0, 44, 0.2, 'sine', 0.24, 0.18); } }, 2100);
-    buildLoop();
-  }
-  function lockPtr() { document.body.requestPointerLock(); }
-  document.addEventListener('pointerlockchange', () => {
-    const locked = document.pointerLockElement === document.body;
-    if (!locked && !gameOver && !paperOpen) go('pause');
-    else if (locked) go(null);
-  });
-  document.addEventListener('mousemove', e => {
-    if (document.pointerLockElement === document.body && Math.abs(e.movementX) < 150 && Math.abs(e.movementY) < 150) {
-      const s = parseFloat(document.getElementById('sens').value || 1) * 0.0022;
-      yaw -= e.movementX * s; pitch = Math.max(-1.2, Math.min(1.2, pitch - e.movementY * s));
-    }
-  });
-  window.addEventListener('resize', () => {
-    if (camera && renderer) { camera.aspect = window.innerWidth / window.innerHeight; camera.updateProjectionMatrix(); renderer.setSize(window.innerWidth, window.innerHeight); }
-  });
-  window.addEventListener('keydown', e => {
-    keys[e.code] = true;
-    if (e.code === 'KeyF' && !gameOver && flashlight) {
-      lightOn = !lightOn; flashlight.intensity = lightOn ? 3.8 : 0;
-      document.getElementById('goal').innerText = `手電筒：${lightOn ? '開啟' : '關閉'} (F)`;
-      beep(0, 300, 0.08, 'square', 0, 0.18);
-    }
-    if (e.code === 'KeyE' && !gameOver) { if (paperOpen) closePaper(); else if (curTarget) curTarget.act(); }
-  });
-  window.addEventListener('keyup', e => keys[e.code] = false);
-
-  function readPaper(html) { paperOpen = true; readNote = true; document.exitPointerLock(); document.getElementById('ptext').innerHTML = html; go('paper'); }
-  function closePaper() { if (!paperOpen) return; paperOpen = false; go(null); lockPtr(); }
-  function flashGhost() {
-    if (isCalm() || gameOver) return;
-    const sub = document.getElementById('subliminal'); sub.style.display = 'block';
-    beep(0, 65, 0.25, 'sawtooth', 0, 0.45); setTimeout(() => sub.style.display = 'none', 150);
-  }
-  function init3D() {
-    texLoader = new THREE.TextureLoader(); makeTextures();
-    scene = new THREE.Scene(); scene.fog = new THREE.FogExp2(0x050403, 0.085);
-    camera = new THREE.PerspectiveCamera(68, window.innerWidth / window.innerHeight, 0.1, 50);
-    renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
-    renderer.setSize(window.innerWidth, window.innerHeight);
-    document.body.appendChild(renderer.domElement);
-    flashlight = new THREE.SpotLight(0xfff0dd, 3.8, 32, Math.PI / 3.5, 0.65, 0.85);
-    camera.add(flashlight); camera.add(flashlight.target);
-    lastTime = performance.now(); requestAnimationFrame(animate);
-  }
-  function addBox(x, y, z, w, h, d, mat, isWall=true) {
-    const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
-    mesh.position.set(x, y, z); scene.add(mesh);
-    if (isWall) walls.push({ minX: x - w/2 - 0.35, maxX: x + w/2 + 0.35, minZ: z - d/2 - 0.35, maxZ: z + d/2 + 0.35 });
-    return mesh;
-  }
-
-  function buildLoop() {
-    while(scene.children.length > 0) scene.remove(scene.children[0]);
-    walls = []; items = []; readNote = false; dangerBehind = false;
-    camera.position.set(0, 1.6, 12); yaw = 0; pitch = 0;
-    document.getElementById('hour').innerText = HOURS[loop] || "卯時・終輪";
-
-    scene.add(new THREE.AmbientLight(0x262420, 0.48));
-    flashlight.position.set(0, 0, 0); flashlight.target.position.set(0, 0, -5);
-    flashlight.intensity = lightOn ? 3.8 : 0; scene.add(camera);
-
-    addBox(0, -0.1, 0, 4.6, 0.2, 30, new THREE.MeshStandardMaterial({ map: texTerrazzo, roughness: 0.7 }), false);
-    addBox(0, 3.6, 0, 4.6, 0.2, 30, new THREE.MeshLambertMaterial({ color: 0x0e0d0b }), false);
-    const rope = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 25, 8), new THREE.MeshStandardMaterial({ map: texRope, roughness: 0.9 }));
-    rope.rotation.x = Math.PI / 2; rope.position.set(0, 0.03, -1); scene.add(rope);
-
-    const upperWallMat = new THREE.MeshLambertMaterial({ map: texLoader.load('OIG4.vOWTCkutS02IcAMa.jfif') });
-    const greenWallMat = new THREE.MeshStandardMaterial({ map: texGreenWall, roughness: 0.85 });
-    [-2.3, 2.3].forEach(x => {
-      addBox(x, 0.65, 0, 0.25, 1.3, 30, greenWallMat, true);
-      addBox(x, 2.45, 0, 0.25, 2.3, 30, upperWallMat, true);
-    });
-    const endWallMat = new THREE.MeshLambertMaterial({ map: texLoader.load('OIG1.jfif') });
-    addBox(0, 1.8, 15, 4.6, 3.6, 0.3, endWallMat, true);
-    addBox(0, 1.8, -15, 4.6, 3.6, 0.3, endWallMat, true);
-
-    const notes = [
-      `<b>【戌時筆記】</b><br>今晚學校在送煞。沿著地上的草繩往前推開安全門，<b>千萬不要回頭看</b>。`,
-      `<b>【亥時筆記】</b><br>為什麼又走回這條走廊了？剛剛背後好像有高跟鞋聲……<b>聽到腳步聲時絕對別轉身！</b>`,
-      `<b>【子時筆記】</b><br>黑板上的值日生寫著「<b>${pName}</b>」。前方陰氣太重，立刻按 <b>F 關燈</b> 摸黑走過去！`,
-      `<b>【丑時筆記】</b><br>她已經發現你在走廊裡了。保持背對她、不開燈、不回頭，就能撐到天亮。`,
-      `<b>【寅時筆記】</b><br>最後一輪了……關燈推開盡頭那扇門，天就亮了。<b>不要回頭，${pName}。</b>`
-    ];
-    addBox(-1.4, 0.45, 4, 0.9, 0.8, 0.7, new THREE.MeshLambertMaterial({ color: 0x3b2718 }), true);
-    const noteMesh = addBox(-1.4, 0.88, 4, 0.35, 0.04, 0.28, new THREE.MeshBasicMaterial({ color: 0xdfd5c5 }), false);
-    items.push({ mesh: noteMesh, label: "按 E 閱讀課桌上的紙條", act: () => {
-      readPaper(notes[loop] || notes[4]);
-      if (loop >= 1) {
-        dangerBehind = true;
-        beep(-1, 85, 0.3, 'square', 0.2, 0.35); beep(1, 80, 0.3, 'square', 0.7, 0.35);
-        whisper("不要回頭……");
-      }
-      if (loop === 2) flashGhost();
-    }});
-
-    const endDoor = addBox(0, 1.4, -14.7, 2.0, 2.8, 0.2, new THREE.MeshLambertMaterial({ map: texLoader.load('OIG4.vOWTCkutS02IcAMa.jfif') }), false);
-    items.push({ mesh: endDoor, label: "按 E 推開盡頭安全門", act: () => {
-      if (!readNote) { say("先看看旁邊課桌上的紙條寫了什麼……"); return; }
-      if (loop >= 2 && lightOn) { jumpscare(`紙條說過要按 F 關燈才能走過去，${pName}！`); return; }
-      loop++;
-      if (loop >= 5) {
-        gameOver = true; document.exitPointerLock(); document.getElementById('hud').style.display = 'none';
-        go('end'); document.getElementById('eh').innerText = "【卯時・天亮了】";
-        document.getElementById('et').innerText = `${pName}，你忍住恐懼沒有回頭，推開鐵門迎來了清晨的陽光。`;
-      } else {
-        beep(0, 110, 0.4, 'sine', 0, 0.3); buildLoop();
-        say(`門推開了——但外面依然是同一條走廊（${HOURS[loop]}）……`);
-      }
-    }});
-    say(`沿著地上的草繩前進，先閱讀課桌上的紙條（按 E）。`);
-  }
-
-  function say(txt) { const c = document.getElementById('cap'); c.innerText = txt; clearTimeout(window.capT); window.capT = setTimeout(() => c.innerText = '', 4500); }
-  function jumpscare(msg) {
-    if (gameOver) return; gameOver = true; document.exitPointerLock();
-    document.getElementById('hud').style.display = 'none';
-    const calm = isCalm(), js = document.getElementById('jumpscare');
-    document.getElementById('scare-msg').innerText = msg; js.style.display = 'flex';
-    beep(0, 880, 1.2, 'sawtooth', 0, calm ? 0.18 : 0.6); beep(0, 62, 1.3, 'square', 0, calm ? 0.18 : 0.65);
-    whisper(`你看到我了嗎，${pName}？`);
-    if (!calm) { let c = 0; const iv = setInterval(() => { js.style.background = c++ % 2 === 0 ? '#800' : '#000'; if (c > 10) clearInterval(iv); }, 75); }
-    setTimeout(() => {
-      js.style.display = 'none'; go('end');
-      document.getElementById('eh').innerText = "【你回頭了】";
-      document.getElementById('et').innerText = `隔天早自習，簽到簿上的「${pName}」被人用紅筆圈了起來。`;
-    }, 2100);
-  }
-  function animate(now) {
-    if (gameOver) return; requestAnimationFrame(animate);
-    const dt = Math.min((now - lastTime) / 16.67, 2.5); lastTime = now;
-    camera.rotation.order = 'YXZ'; camera.rotation.y = yaw; camera.rotation.x = pitch; camera.rotation.z = 0;
-
-    if (dangerBehind && Math.abs(Math.sin(yaw / 2)) > 0.82) {
-      jumpscare(`不是叫你不要回頭嗎，${pName}？`);
-      return;
-    }
-
-    const speed = 0.08 * dt, forward = new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw)), right = new THREE.Vector3(Math.cos(yaw), 0, -Math.sin(yaw));
-    let nx = camera.position.x, nz = camera.position.z;
-    if (keys['KeyW']) { nx += forward.x * speed; nz += forward.z * speed; }
-    if (keys['KeyS']) { nx -= forward.x * speed; nz -= forward.z * speed; }
-    if (keys['KeyA']) { nx -= right.x * speed; nz -= right.z * speed; }
-    if (keys['KeyD']) { nx += right.x * speed; nz += right.z * speed; }
-    if (!walls.some(w => nx > w.minX && nx < w.maxX && nz > w.minZ && nz < w.maxZ)) { camera.position.x = nx; camera.position.z = nz; }
-    curTarget = null; document.getElementById('act').innerText = "";
-    for (let item of items) {
-      if (item.mesh.visible && camera.position.distanceTo(item.mesh.position) < 2.6) { curTarget = item; document.getElementById('act').innerText = item.label; break; }
-    }
-    renderer.render(scene, camera);
-  }
+  curTgt=null;document.getElementById('act').innerText="";
+  for(let it of items){if(it.mesh.visible&&camera.position.distanceTo(it.mesh.position)<2.6){curTgt=it;document.getElementById('act').innerText=it.label;break;}}
+  renderer.render(scene,camera);
+}
 </script>
 </body>
 </html>
