@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>晚自習後 3D - 极暗恐怖版</title>
+<title>晚自習後 3D - 修正完整版</title>
 <style>
   * { box-sizing: border-box; user-select: none; }
   body, html { margin: 0; padding: 0; width: 100%; height: 100%; background: #020203; color: #ddd; font-family: "Noto Serif TC", sans-serif; overflow: hidden; }
@@ -18,7 +18,7 @@
   #hud { position: fixed; inset: 0; pointer-events: none; z-index: 10; display: none; }
   #vignette { position: fixed; inset: 0; pointer-events: none; z-index: 9; box-shadow: inset 0 0 120px rgba(0,0,0,0.95); transition: box-shadow 0.2s; }
   #top-bar { position: absolute; top: 14px; left: 18px; right: 18px; display: flex; justify-content: space-between; font-size: 0.95rem; color: #888; }
-  #crosshair { position: absolute; top: 50%; left: 50%; width: 6px; height: 6px; background: rgba(255,255,255,0.35); border-radius: 50%; transform: translate(-50%, -50%); }
+  #crosshair { position: absolute; top: 50%; left: 50%; width: 6px; height: 6px; background: rgba(255,255,255,0.45); border-radius: 50%; transform: translate(-50%, -50%); }
   #prompt { position: absolute; top: 56%; left: 50%; transform: translateX(-50%); color: #ff9999; font-size: 1rem; text-shadow: 0 0 8px #000; }
   #dialog { position: absolute; bottom: 26px; left: 50%; transform: translateX(-50%); width: 88%; max-width: 620px; background: rgba(5,5,7,0.95); border: 1px solid #441111; padding: 16px 22px; text-align: center; display: none; color: #e0d0d0; }
   #controls-tip { position: absolute; bottom: 10px; left: 16px; font-size: 0.8rem; color: #555; }
@@ -47,7 +47,7 @@
 
 <div id="warn-screen" class="screen active">
   <h1>晚自習後 3D</h1>
-  <p>極暗第一人稱恐怖逃脫。包含低頻心跳、手電筒閃爍、背後突襲與高分貝驚嚇。<br>強烈建議戴上耳機並調暗螢幕亮度遊玩。<br>操作：<b>W A S D</b> 移動｜<b>滑鼠</b>轉視角｜<b>E</b> 調查｜<b>F</b> 開關手電筒</p>
+  <p>極暗第一人稱恐怖逃脫。包含低頻心跳、手電筒閃爍、背後突襲與高分貝驚嚇。<br>操作：<b>W A S D</b> 移動｜<b>滑鼠</b>轉視角｜<b>E</b> 調查｜<b>F</b> 開關手電筒</p>
   <label><input type="checkbox" id="reduce-flash"> 降低閃光與震動（膽小模式）</label>
   <button onclick="goScreen('sign-screen')">我準備好了</button>
 </div>
@@ -142,8 +142,18 @@
 
   document.addEventListener('mousemove', e => {
     if (document.pointerLockElement === document.body) {
-      yaw -= e.movementX * 0.0022;
-      pitch = Math.max(-1.2, Math.min(1.2, pitch - e.movementY * 0.0022));
+      if (Math.abs(e.movementX) < 150 && Math.abs(e.movementY) < 150) {
+        yaw -= e.movementX * 0.0022;
+        pitch = Math.max(-1.2, Math.min(1.2, pitch - e.movementY * 0.0022));
+      }
+    }
+  });
+
+  window.addEventListener('resize', () => {
+    if (camera && renderer) {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
     }
   });
 
@@ -151,7 +161,7 @@
     keys[e.code] = true;
     if (e.code === 'KeyF' && !gameOver && flashlight) {
       lightOn = !lightOn;
-      flashlight.intensity = lightOn ? 2.1 : 0;
+      flashlight.intensity = lightOn ? 2.2 : 0;
       document.getElementById('light-status').innerText = `手電筒：${lightOn ? '開啟' : '關閉'} (按 F 切換)`;
       playTone(300, 0.08, 'square');
     }
@@ -178,27 +188,29 @@
       if (gameOver) return;
       playTone(58, 0.18, 'sine', 0.25);
       setTimeout(() => { if (!gameOver) playTone(48, 0.22, 'sine', 0.2); }, 240);
-      // 隨機手電筒接觸不良閃爍
-      if (lightOn && Math.random() < 0.28 && flashlight) {
-        flashlight.intensity = 0.1;
-        setTimeout(() => { if (lightOn && flashlight) flashlight.intensity = 2.1; }, 90);
-        setTimeout(() => { if (lightOn && flashlight) flashlight.intensity = 0.2; }, 180);
-        setTimeout(() => { if (lightOn && flashlight) flashlight.intensity = 2.1; }, 260);
+      if (lightOn && Math.random() < 0.25 && flashlight) {
+        flashlight.intensity = 0.15;
+        setTimeout(() => { if (lightOn && flashlight) flashlight.intensity = 2.2; }, 90);
+        setTimeout(() => { if (lightOn && flashlight) flashlight.intensity = 0.25; }, 180);
+        setTimeout(() => { if (lightOn && flashlight) flashlight.intensity = 2.2; }, 260);
       }
     }, 2000);
   }
 
   function init3D() {
     scene = new THREE.Scene();
-    scene.fog = new THREE.FogExp2(0x010102, 0.15); // 更濃的黑霧
+    scene.fog = new THREE.FogExp2(0x010102, 0.14);
     camera = new THREE.PerspectiveCamera(68, window.innerWidth / window.innerHeight, 0.1, 45);
     camera.position.set(0, 1.6, 4);
+    yaw = 0; pitch = 0;
+
     renderer = new THREE.WebGLRenderer({ antialias: true });
     renderer.setSize(window.innerWidth, window.innerHeight);
     document.body.appendChild(renderer.domElement);
 
-    scene.add(new THREE.AmbientLight(0x080a0e, 0.12)); // 極微弱環境光
-    flashlight = new THREE.SpotLight(0xffeedd, 2.1, 14, Math.PI / 6.5, 0.65, 1.2); // 光束更窄更聚焦
+    scene.add(new THREE.AmbientLight(0x10131a, 0.22));
+    flashlight = new THREE.SpotLight(0xffeedd, 2.2, 16, Math.PI / 6, 0.55, 1.1);
+    flashlight.position.set(0, 0, 0); // 修正光束中心對齊視線
     camera.add(flashlight);
     camera.add(flashlight.target);
     flashlight.target.position.set(0, 0, -5);
@@ -207,7 +219,6 @@
     buildClassroom();
     animate();
   }
-
   function addBox(x, y, z, w, h, d, color, isWall=true) {
     const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshStandardMaterial({ color }));
     mesh.position.set(x, y, z);
@@ -217,41 +228,41 @@
   }
 
   function buildClassroom() {
-    addBox(0, -0.1, 0, 12, 0.2, 14, 0x12100e, false);
-    addBox(0, 3.6, 0, 12, 0.2, 14, 0x09090b, false);
-    addBox(0, 1.8, -7, 12, 3.6, 0.3, 0x1c1e1d);
-    addBox(0, 1.8, 7, 12, 3.6, 0.3, 0x1c1e1d);
-    addBox(-6, 1.8, 0, 0.3, 3.6, 14, 0x181a19);
-    addBox(6, 1.8, 0, 0.3, 3.6, 14, 0x181a19);
+    addBox(0, -0.1, 0, 12, 0.2, 14, 0x161412, false);
+    addBox(0, 3.6, 0, 12, 0.2, 14, 0x0b0b0e, false);
+    addBox(0, 1.8, -7, 12, 3.6, 0.3, 0x222524);
+    addBox(0, 1.8, 7, 12, 3.6, 0.3, 0x222524);
+    addBox(-6, 1.8, 0, 0.3, 3.6, 14, 0x1e2120);
+    addBox(6, 1.8, 0, 0.3, 3.6, 14, 0x1e2120);
 
     for (let row = -3; row <= 3; row += 3) {
       for (let col = -3; col <= 3; col += 3) {
-        addBox(col, 0.45, row, 1.1, 0.9, 0.8, 0x291b10);
+        addBox(col, 0.45, row, 1.1, 0.9, 0.8, 0x332215);
       }
     }
 
-    const blackboard = addBox(0, 1.9, -6.8, 5, 1.6, 0.1, 0x091a13, false);
+    const blackboard = addBox(0, 1.9, -6.8, 5, 1.6, 0.1, 0x0c2118, false);
     interactables.push({ mesh: blackboard, label: "按 E 調查黑板", action: () => {
       showDialog(`黑板上用指甲刮出深痕：「今日值日生：【1】號——${playerName}，別回頭。」`);
       playTone(130, 0.6, 'sawtooth', 0.15);
     }});
 
-    const clock = addBox(4.2, 2.6, -6.8, 0.7, 0.7, 0.1, 0xbbbbbb, false);
+    const clock = addBox(4.2, 2.6, -6.8, 0.7, 0.7, 0.1, 0xcccccc, false);
     interactables.push({ mesh: clock, label: "按 E 查看掛鐘", action: () => {
       showDialog(`掛鐘玻璃碎裂，指針沾著暗紅血跡，死死指著【4】點鐘。`);
     }});
 
-    const myDesk = addBox(-3, 0.95, 3, 0.4, 0.1, 0.3, 0x881111, false);
+    const myDesk = addBox(-3, 0.95, 3, 0.4, 0.1, 0.3, 0x991515, false);
     interactables.push({ mesh: myDesk, label: "按 E 翻看課桌上的紅字條", action: () => {
       showDialog(`染血字條寫著：「前門密碼第一位是【0】，關燈才能活下去。」`);
     }});
 
-    const bag = addBox(3.5, 0.4, 5.5, 0.6, 0.6, 0.5, 0x121724, false);
+    const bag = addBox(3.5, 0.4, 5.5, 0.6, 0.6, 0.5, 0x161c2b, false);
     interactables.push({ mesh: bag, label: "按 E 檢查角落書包", action: () => {
       showDialog(`書包裡塞滿了剪碎的制服，學生證學號尾數是【3】。`);
     }});
 
-    const door = addBox(-5.8, 1.3, -4.5, 0.2, 2.6, 1.4, 0x331f0f, false);
+    const door = addBox(-5.8, 1.3, -4.5, 0.2, 2.6, 1.4, 0x3d2512, false);
     interactables.push({ mesh: door, label: "按 E 開啟教室前門（密碼鎖）", action: () => {
       document.exitPointerLock();
       document.getElementById('lock-modal').style.display = 'flex';
@@ -261,38 +272,53 @@
 
   function createScaryGhost() {
     const group = new THREE.Group();
-    const body = new THREE.Mesh(new THREE.ConeGeometry(0.45, 2.1, 10), new THREE.MeshStandardMaterial({ color: 0x050505, roughness: 1 }));
+    const body = new THREE.Mesh(new THREE.ConeGeometry(0.45, 2.1, 10), new THREE.MeshStandardMaterial({ color: 0x08080a, emissive: 0x050508 }));
     body.position.y = 1.05;
     group.add(body);
 
-    const head = new THREE.Mesh(new THREE.SphereGeometry(0.24, 12, 12), new THREE.MeshStandardMaterial({ color: 0xd8d0c8 }));
+    const paleMat = new THREE.MeshStandardMaterial({ color: 0xe8e0d8, emissive: 0x443d38 });
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.24, 12, 12), paleMat);
     head.position.set(0, 2.05, 0.05);
     head.rotation.z = 0.35;
     group.add(head);
 
+    const hair = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.32, 0.9, 10), new THREE.MeshBasicMaterial({ color: 0x020202 }));
+    hair.position.set(0, 1.78, -0.05);
+    group.add(hair);
+
+    const armGeo = new THREE.BoxGeometry(0.08, 0.08, 0.65);
+    const leftArm = new THREE.Mesh(armGeo, paleMat);
+    leftArm.position.set(-0.26, 1.5, 0.35);
+    const rightArm = new THREE.Mesh(armGeo, paleMat);
+    rightArm.position.set(0.26, 1.5, 0.35);
+    group.add(leftArm, rightArm);
+
     const eyeMat = new THREE.MeshBasicMaterial({ color: 0xff0000 });
     const leftEye = new THREE.Mesh(new THREE.SphereGeometry(0.04, 6, 6), eyeMat);
-    leftEye.position.set(-0.08, 2.07, 0.25);
+    leftEye.position.set(-0.08, 2.08, 0.26);
     const rightEye = new THREE.Mesh(new THREE.SphereGeometry(0.04, 6, 6), eyeMat);
-    rightEye.position.set(0.08, 2.03, 0.25);
-    group.add(leftEye, rightEye);
+    rightEye.position.set(0.08, 2.03, 0.26);
+    const mouth = new THREE.Mesh(new THREE.SphereGeometry(0.05, 6, 6), new THREE.MeshBasicMaterial({ color: 0x000000 }));
+    mouth.position.set(0, 1.94, 0.25);
+    group.add(leftEye, rightEye, mouth);
+
     return group;
   }
 
   function buildCorridor() {
     while(scene.children.length > 0) scene.remove(scene.children[0]);
     walls = []; interactables = [];
-    scene.add(new THREE.AmbientLight(0x060609, 0.1));
+    scene.add(new THREE.AmbientLight(0x0c0e14, 0.18));
     scene.add(camera);
     camera.position.set(0, 1.6, 11);
     yaw = 0; pitch = 0;
 
-    addBox(0, -0.1, 0, 5, 0.2, 28, 0x0f0f12, false);
-    addBox(0, 3.6, 0, 5, 0.2, 28, 0x08080a, false);
-    addBox(-2.5, 1.8, 0, 0.3, 3.6, 28, 0x18181c);
-    addBox(2.5, 1.8, 0, 0.3, 3.6, 28, 0x18181c);
-    addBox(0, 1.8, 14, 5, 3.6, 0.3, 0x18181c);
-    addBox(0, 1.8, -14, 5, 3.6, 0.3, 0x18181c);
+    addBox(0, -0.1, 0, 5, 0.2, 28, 0x131317, false);
+    addBox(0, 3.6, 0, 5, 0.2, 28, 0x0a0a0d, false);
+    addBox(-2.5, 1.8, 0, 0.3, 3.6, 28, 0x1e1e24);
+    addBox(2.5, 1.8, 0, 0.3, 3.6, 28, 0x1e1e24);
+    addBox(0, 1.8, 14, 5, 3.6, 0.3, 0x1e1e24);
+    addBox(0, 1.8, -14, 5, 3.6, 0.3, 0x1e1e24);
 
     const keyMesh = addBox(1.7, 0.15, -1, 0.4, 0.12, 0.4, 0xd4af37, false);
     interactables.push({ mesh: keyMesh, label: "按 E 撿起安全門鑰匙", action: () => {
@@ -303,7 +329,7 @@
       showDialog(`鑰匙到手了——但身後傳來女人的凄厲笑聲！別開手電筒，快衝向盡頭安全門！`);
     }});
 
-    const exitDoor = addBox(0, 1.4, -13.8, 1.8, 2.8, 0.2, 0x0e331a, false);
+    const exitDoor = addBox(0, 1.4, -13.8, 1.8, 2.8, 0.2, 0x124020, false);
     interactables.push({ mesh: exitDoor, label: "按 E 打開走廊安全門", action: () => {
       if (!hasKey) {
         showDialog(`安全門被死鎖了！走廊中段地上好像有金屬反光……`);
@@ -388,6 +414,7 @@
     camera.rotation.order = 'YXZ';
     camera.rotation.y = yaw;
     camera.rotation.x = pitch;
+    camera.rotation.z = 0;
 
     const speed = 0.068;
     const forward = new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw));
@@ -436,3 +463,4 @@
 </script>
 </body>
 </html>
+
