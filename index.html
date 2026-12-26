@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>晚自習 - 終極死鬥版</title>
+<meta name="author" content="IG: @jianxi_jian">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <style>
   *{box-sizing:border-box;user-select:none}
@@ -19,6 +20,7 @@
   .mark b:first-child{color:#b81d1d}
   #vignette{position:fixed;inset:0;pointer-events:none;z-index:5;background:radial-gradient(circle,transparent 36%,rgba(0,0,0,.95) 100%)}
   #tint{position:fixed;inset:0;pointer-events:none;z-index:6;background:rgba(180,0,0,0)}
+  #wm{position:fixed;bottom:10px;right:14px;z-index:40;color:rgba(255,255,255,0.45);font-size:0.85rem;letter-spacing:0.1em;pointer-events:none;text-shadow:0 1px 4px #000}
   #hud{position:fixed;inset:0;pointer-events:none;z-index:10;display:none}
   #dot{position:absolute;top:50%;left:50%;width:5px;height:5px;background:#fff;border-radius:50%;transform:translate(-50%,-50%)}
   #act{position:absolute;top:55%;left:50%;transform:translateX(-50%);color:#fff3cc;font-size:1.1rem;font-weight:bold;text-shadow:0 0 8px #000}
@@ -27,22 +29,21 @@
   #hp-bars{position:absolute;top:54px;left:50%;transform:translateX(-50%);width:88%;max-width:520px;display:none;gap:16px}
   .hp-box{flex:1;background:rgba(0,0,0,.75);border:1px solid #555;padding:8px 12px;text-align:left}
   .hp-fill{height:10px;background:#d91e1e;width:100%;transition:width .15s;margin-top:4px}
-  #cap{position:absolute;bottom:30px;left:50%;transform:translateX(-50%);width:90%;max-width:580px;text-align:center;color:#ffdddd;font-size:1.1rem;font-weight:bold;text-shadow:0 2px 8px #000}
+  #cap{position:absolute;bottom:34px;left:50%;transform:translateX(-50%);width:90%;max-width:580px;text-align:center;color:#ffdddd;font-size:1.1rem;font-weight:bold;text-shadow:0 2px 8px #000}
   #jumpscare{position:fixed;inset:0;background:#000;z-index:50;display:none;align-items:center;justify-content:center;flex-direction:column}
   #scare-pic{width:100vw;height:80vh;object-fit:cover;animation:shake .05s infinite}
   @keyframes shake{0%{transform:translate(10px,8px) scale(1.08)}50%{transform:translate(-10px,-8px) scale(1.18)}100%{transform:translate(8px,-8px) scale(1.08)}}
 </style>
 <script>
 (function(){var s=document.createElement('script');s.src=['https:/','cdnjs'+'.cloudflare'+'.com','ajax','libs','three.js','r128','three.min.js'].join('/');document.head.appendChild(s);})();
-
 </script>
 </head>
 <body>
-<div id="vignette"></div><div id="tint"></div>
+<div id="vignette"></div><div id="tint"></div><div id="wm">IG: @jianxi_jian</div>
 <section id="warn" class="screen on"><h1>開始之前</h1><p>包含高壓追逐、突發巨響、貼臉驚嚇與格鬥死鬥。</p><label><input type="checkbox" id="calm"> 降低閃光</label><button onclick="go('sign')">我已了解</button></section>
 <section id="sign" class="screen"><h1>簽到簿</h1><p>請寫下你的名字。</p><input id="name" type="text" maxlength="6" placeholder="輸入名字"><button onclick="saveSign()">簽名</button></section>
 <section id="ear" class="screen"><h1>戴上耳機</h1><p>調整音量，準備進入晚自習。</p><label>音量 <input type="range" id="vol0" min="0" max="1" step="0.05" value="0.85"></label><div><button onclick="testEar()">試聽</button> <button onclick="sfxChase.pause();go('title')">聽得見</button></div></section>
-<section id="title" class="screen"><div class="mark"><b>晚</b><b>自習</b></div><p>第二扇門後死命狂奔，第四段撿起短刀，<br>推開第五扇門在明亮格鬥台與她決一死戰！</p><button onclick="startGame()">進門</button></section>
+<section id="title" class="screen"><div class="mark"><b>晚</b><b>自習</b></div><p>第二扇門後死命狂奔，第四段撿起短刀，<br>推開第五扇門在明亮格鬥台與她決一死戰！</p><button onclick="startGame()">進門</button><p style="font-size:0.82rem;color:#6e685f;margin-top:20px">© 2026 作者 IG：@jianxi_jian｜歡迎分享連結，請勿複製或盜用</p></section>
 <section id="pause" class="screen" style="background:rgba(3,2,2,.9)"><h1>暫停</h1><label>視角速度 <input type="range" id="sens" min="0.4" max="2.2" step="0.1" value="1"></label><div><button onclick="document.body.requestPointerLock()">繼續</button> <button onclick="location.reload()">回標題</button></div></section>
 <div id="hud"><div id="dot"></div><div id="act"></div><div id="hour">第一段走廊</div><div id="goal">F 開關手電筒</div><div id="hp-bars"><div class="hp-box"><span id="p-txt">你的血量：100</span><div class="hp-fill" id="p-bar" style="background:#2ea043"></div></div><div class="hp-box"><span id="g-txt">怨靈血量：100</span><div class="hp-fill" id="g-bar"></div></div></div><div id="cap"></div></div>
 <div id="jumpscare"><img id="scare-pic" src="OIG2.jfif"><p id="scare-msg" style="color:#ff2222;font-size:1.6rem;font-weight:bold;margin-top:14px"></p></div>
@@ -65,10 +66,13 @@ function speak(t){if('speechSynthesis'in window){speechSynthesis.cancel();const 
 function say(t){const c=document.getElementById('cap');c.innerText=t;clearTimeout(window.ct);window.ct=setTimeout(()=>c.innerText='',5000);}
 
 function makeMats(){
-  const mk=(bg,fg,n)=>{const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');g.fillStyle=bg;g.fillRect(0,0,256,256);for(let i=0;i<n;i++){g.fillStyle=fg[i%fg.length];g.fillRect(Math.random()*256,Math.random()*256,4,4);}const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(6,6);return t;};
-  mats.floor=new THREE.MeshStandardMaterial({map:mk('#24221e',['#47433c','#12110e'],2500),roughness:.65});
-  mats.green=new THREE.MeshStandardMaterial({map:mk('#1d3d2b',['#0a0c0a','#4b443a'],900),roughness:.85});
-  mats.wall=new THREE.MeshStandardMaterial({map:mk('#524d44',['#12100e','#5f584e'],1200),roughness:.9});
+  const loadTex=(f,rx,ry)=>{const t=new THREE.TextureLoader().load(f);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rx,ry);return t;};
+  const tFloor=loadTex('floor.png',8,8);
+  const tWall=loadTex('wall.png',7,1);
+  const tGreen=loadTex('wall.png',9,1);
+  mats.floor=new THREE.MeshStandardMaterial({map:tFloor,bumpMap:tFloor,bumpScale:0.025,roughness:.5});
+  mats.green=new THREE.MeshStandardMaterial({map:tGreen,bumpMap:tGreen,bumpScale:0.03,color:0x326647,roughness:.85});
+  mats.wall=new THREE.MeshStandardMaterial({map:tWall,bumpMap:tWall,bumpScale:0.04,color:0xd8d0c5,roughness:.92});
   mats.rope=new THREE.MeshStandardMaterial({color:0x7d5834,roughness:.9});
   mats.wood=new THREE.MeshStandardMaterial({color:0x3b2414,roughness:.75});
   mats.ceil=new THREE.MeshStandardMaterial({color:0x12100e,roughness:.95});
@@ -83,7 +87,7 @@ function startGame(){
   camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,0.1,45);
   renderer=new THREE.WebGLRenderer({antialias:true});renderer.setSize(innerWidth,innerHeight);
   document.body.appendChild(renderer.domElement);
-  flash=new THREE.SpotLight(0xfff1dc,4.5,25,Math.PI/4,0.78,1);fTgt=new THREE.Object3D();
+  flash=new THREE.SpotLight(0xfff1dc,4.8,25,Math.PI/4,0.78,1);fTgt=new THREE.Object3D();
   knife=new THREE.Group();
   const b=new THREE.Mesh(new THREE.BoxGeometry(.03,.42,.08),mats.blade);b.position.y=.22;
   const g=new THREE.Mesh(new THREE.BoxGeometry(.08,.03,.16),mats.gold);
@@ -96,9 +100,8 @@ document.addEventListener('pointerlockchange',()=>{const l=document.pointerLockE
 document.addEventListener('mousemove',e=>{if(document.pointerLockElement===document.body&&Math.abs(e.movementX)<150){const s=parseFloat(document.getElementById('sens').value||1)*.0021;yaw-=e.movementX*s;pitch=Math.max(-1.15,Math.min(1.15,pitch-e.movementY*s));}});
 addEventListener('mousedown',e=>{if(document.pointerLockElement===document.body&&e.button===0&&!gameOver&&stage===5)slashAtk();});
 addEventListener('resize',()=>{if(camera&&renderer){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);}});
-addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='KeyF'&&!gameOver&&flash&&stage<5){lightOn=!lightOn;flash.intensity=lightOn?4.5:0;}if(e.code==='KeyE'&&!gameOver){if(stage===5)slashAtk();else if(curTgt)curTgt.act();}});
+addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='KeyF'&&!gameOver&&flash&&stage<5){lightOn=!lightOn;flash.intensity=lightOn?4.8:0;}if(e.code==='KeyE'&&!gameOver){if(stage===5)slashAtk();else if(curTgt)curTgt.act();}});
 addEventListener('keyup',e=>keys[e.code]=false);
-
 function box(x,y,z,w,h,d,m,wFlag=true){const mesh=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);mesh.position.set(x,y,z);scene.add(mesh);if(wFlag)walls.push({minX:x-w/2-.35,maxX:x+w/2+.35,minZ:z-d/2-.35,maxZ:z+d/2+.35});return mesh;}
 function spawnGhost(){ghost=new THREE.Mesh(new THREE.PlaneGeometry(1.4,2.3),new THREE.MeshBasicMaterial({map:new THREE.TextureLoader().load('OIG2.jfif'),side:THREE.DoubleSide}));ghost.position.set(0,1.15,11.7);scene.add(ghost);}
 
@@ -106,7 +109,7 @@ function buildCorridor(){
   while(scene.children.length>0)scene.remove(scene.children[0]);
   walls=[];items=[];ghost=null;corner=false;scene.fog=new THREE.FogExp2(0x030202,0.11);
   camera.position.set(0,1.62,10.2);yaw=pitch=fYaw=fPitch=0;
-  scene.add(new THREE.AmbientLight(0x22201c,0.4),camera,flash,fTgt);flash.target=fTgt;flash.intensity=lightOn?4.5:0;
+  scene.add(new THREE.AmbientLight(0x22201c,0.4),camera,flash,fTgt);flash.target=fTgt;flash.intensity=lightOn?4.8:0;
   box(6,-.1,2,22,.2,24,mats.floor,false);box(6,3.5,2,22,.2,24,mats.ceil,false);
   box(-1.8,.6,2,.25,1.2,20,mats.green);box(-1.8,2.35,2,.25,2.3,20,mats.wall);
   box(1.8,.6,4.8,.25,1.2,14.4,mats.green);box(1.8,2.35,4.8,.25,2.3,14.4,mats.wall);
@@ -160,6 +163,7 @@ function slashAtk(){
     }
   }
 }
+
 function killPlayer(){
   if(gameOver)return;gameOver=true;sfxIntro.pause();sfxChase.pause();document.exitPointerLock();document.getElementById('hud').style.display='none';document.getElementById('tint').style.background='rgba(180,0,0,0)';
   const txt="你跑太慢了 跑快點吧小子!",js=document.getElementById('jumpscare');document.getElementById('scare-msg').innerText=txt;js.style.display='flex';playSfx(sfxHit,1);speak(txt);
