@@ -7,9 +7,9 @@
 <link rel="stylesheet" href="https://googleapis.com">
 <style>
   * { box-sizing: border-box; user-select: none; }
-  body, html { margin: 0; padding: 0; width: 100%; height: 100%; background: #060504; color: #d8d0c5; font-family: 'Noto Serif TC', serif; overflow: hidden; }
+  body, html { margin: 0; padding: 0; width: 100%; height: 100%; background: #050403; color: #d8d0c5; font-family: 'Noto Serif TC', serif; overflow: hidden; }
   canvas { display: block; position: fixed; inset: 0; z-index: 1; }
-  .screen { position: fixed; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: center; padding: 24px; text-align: center; background: #060504; z-index: 30; }
+  .screen { position: fixed; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: center; padding: 24px; text-align: center; background: #050403; z-index: 30; }
   .screen.on { display: flex; }
   .col { max-width: 460px; width: 100%; display: flex; flex-direction: column; align-items: center; }
   h1 { color: #b81d1d; letter-spacing: 0.35em; font-size: 2rem; margin-bottom: 14px; }
@@ -21,21 +21,17 @@
   button:hover { border-color: #b81d1d; color: #fff; background: rgba(184,29,29,0.2); }
   button.ghost { border-color: #2e2a25; color: #8c847a; }
   input[type="text"] { background: transparent; border: none; border-bottom: 1px solid #524b43; color: #fff; padding: 8px; font-size: 1.2rem; text-align: center; margin: 14px 0; outline: none; font-family: 'LXGW WenKai TC', serif; letter-spacing: 0.3em; }
-  .mark { font-size: 4rem; font-weight: 900; letter-spacing: 0.2em; color: #e8e0d5; text-shadow: 0 0 25px rgba(184,29,29,0.5); margin-bottom: 10px; }
+  .mark { font-size: 4.2rem; font-weight: 900; letter-spacing: 0.2em; color: #e8e0d5; text-shadow: 0 0 25px rgba(184,29,29,0.5); margin-bottom: 10px; }
   .mark b:first-child { color: #b81d1d; }
+  #vignette { position: fixed; inset: 0; pointer-events: none; z-index: 5; background: radial-gradient(circle, transparent 45%, rgba(0,0,0,0.88) 100%); }
   #hud { position: fixed; inset: 0; pointer-events: none; z-index: 10; display: none; }
-  #dot { position: absolute; top: 50%; left: 50%; width: 5px; height: 5px; background: rgba(255,255,255,0.6); border-radius: 50%; transform: translate(-50%, -50%); }
+  #dot { position: absolute; top: 50%; left: 50%; width: 4px; height: 4px; background: rgba(255,255,255,0.65); border-radius: 50%; transform: translate(-50%, -50%); }
   #act { position: absolute; top: 55%; left: 50%; transform: translateX(-50%); color: #f0e6d8; font-size: 1rem; letter-spacing: 0.15em; text-shadow: 0 0 8px #000; }
   #hour { position: absolute; top: 18px; left: 22px; color: #8c847a; font-size: 0.95rem; letter-spacing: 0.2em; }
   #goal { position: absolute; top: 18px; right: 22px; color: #8c847a; font-size: 0.95rem; letter-spacing: 0.15em; }
-  #timer { position: absolute; top: 52px; left: 50%; transform: translateX(-50%); color: #e02424; font-size: 1.2rem; font-weight: 700; letter-spacing: 0.2em; display: none; text-shadow: 0 0 12px #f00; }
   #cap { position: absolute; bottom: 32px; left: 50%; transform: translateX(-50%); width: 88%; max-width: 580px; text-align: center; color: #e6dfd5; font-size: 1.05rem; line-height: 1.9; text-shadow: 0 2px 8px #000; }
-  #danger-tint { position: fixed; inset: 0; pointer-events: none; z-index: 8; background: rgba(180,0,0,0); }
-  #paper { background: rgba(6,5,4,0.88); z-index: 28; }
+  #paper { background: rgba(5,4,3,0.9); z-index: 28; }
   .sheet { background: #dfd5c5; color: #1c1915; padding: 30px 26px; max-width: 400px; width: 90%; font-family: 'LXGW WenKai TC', serif; font-size: 1.15rem; line-height: 2.1; box-shadow: 0 0 40px #000; border: 1px solid #8a7f70; text-align: left; }
-  #lock-modal { position: fixed; inset: 0; background: rgba(6,5,4,0.92); z-index: 28; display: none; flex-direction: column; align-items: center; justify-content: center; }
-  .code-inputs { display: flex; gap: 10px; margin: 16px 0; }
-  .code-inputs input { width: 50px; height: 58px; font-size: 1.8rem; text-align: center; background: #12100e; color: #fff; border: 1px solid #524b43; }
   #subliminal { position: fixed; inset: 0; z-index: 45; display: none; background: #000 url('OIG2.jfif') center/cover no-repeat; filter: contrast(1.5); pointer-events: none; }
   #jumpscare { position: fixed; inset: 0; background: #000; z-index: 50; display: none; align-items: center; justify-content: center; flex-direction: column; }
   #scare-pic { width: 100vw; height: 84vh; object-fit: cover; animation: shake 0.05s infinite; filter: contrast(1.25); }
@@ -50,19 +46,21 @@
 </script>
 </head>
 <body>
-
+<div id="vignette"></div>
 <section id="warn" class="screen on"><div class="col">
   <h1>開始之前</h1>
   <p>這是恐怖遊戲，建議 15 歲以上再玩。遊戲中有突然的巨響、閃光和驚嚇畫面。</p>
   <p>如果你有心臟病、癲癇，或懷孕中，請不要玩。</p>
+  <p class="dim">故事、學校和人物都是虛構的，圖片和人聲由 AI 產生。</p>
   <label class="check"><input type="checkbox" id="calm"> 降低閃光</label>
   <button onclick="go('sign')">我已了解</button>
 </div></section>
 
 <section id="sign" class="screen"><div class="col">
   <h1>簽到簿</h1>
-  <p>進教室之前，請寫下你的名字。</p>
-  <input id="name" type="text" maxlength="8" placeholder="輸入名字">
+  <p>進門之前，請寫下你的名字。</p>
+  <input id="name" type="text" maxlength="6" placeholder="輸入名字">
+  <p class="dim">名字只留在你的瀏覽器，不會送到任何地方。</p>
   <button onclick="saveSign()">簽名</button>
 </div></section>
 
@@ -76,13 +74,13 @@
 <section id="title" class="screen">
   <div class="mark"><b>晚</b><b>自習</b></div>
   <div class="col">
-    <p>今晚學校留了人。<br>不要回頭。</p>
+    <p>今晚學校送煞，不要回頭。<br>你不應該留下來。</p>
     <button onclick="startGame()">進門</button>
     <p class="dim">WASD 移動｜滑鼠轉視角｜E 互動｜F 手電筒</p>
   </div>
 </section>
 
-<section id="pause" class="screen" style="background:rgba(6,5,4,0.86);"><div class="col">
+<section id="pause" class="screen" style="background:rgba(5,4,3,0.88);"><div class="col">
   <h1>暫停</h1>
   <label class="range">視角速度 <input type="range" id="sens" min="0.4" max="2.2" step="0.1" value="1"></label>
   <label class="check"><input type="checkbox" id="calm2"> 降低閃光</label>
@@ -94,23 +92,10 @@
   <p class="dim" style="margin-top:14px;">按 E 或點一下，收起來</p>
 </section>
 
-<div id="lock-modal">
-  <p style="color:#e2dad0; font-size:1.15rem; letter-spacing:0.2em;">教室前門密碼鎖（四位數）</p>
-  <div class="code-inputs">
-    <input type="text" maxlength="1" class="digit" oninput="moveNext(this,0)">
-    <input type="text" maxlength="1" class="digit" oninput="moveNext(this,1)">
-    <input type="text" maxlength="1" class="digit" oninput="moveNext(this,2)">
-    <input type="text" maxlength="1" class="digit" oninput="moveNext(this,3)">
-  </div>
-  <div class="row"><button onclick="checkCode()">開鎖</button><button class="ghost" onclick="closeLock()">退後</button></div>
-</div>
-
-<div id="danger-tint"></div>
 <div id="subliminal"></div>
 <div id="hud">
   <div id="dot"></div><div id="act"></div>
-  <div id="hour">亥時・教室</div><div id="goal">手電筒：開啟 (F)</div>
-  <div id="timer">高跟鞋聲逼近：5.0 秒</div><div id="cap"></div>
+  <div id="hour">戌時・一輪</div><div id="goal">手電筒：開啟 (F)</div><div id="cap"></div>
 </div>
 
 <div id="jumpscare">
@@ -124,8 +109,9 @@
 </div></section>
 
 <script>
-  let pName = "同學", scene, camera, renderer, flashlight, texLoader, ghostMesh = null, ac = null, panicTimer = null, curTarget = null;
-  let keys = {}, yaw = 0, pitch = 0, items = [], walls = [], stage = 1, hasKey = false, isHiding = false, lightOn = true, gameOver = false, lastTime = 0, paperOpen = false;
+  const HOURS = ["戌時・一輪", "亥時・二輪", "子時・三輪", "丑時・四輪", "寅時・五輪", "卯時・終輪"];
+  let pName = "同學", scene, camera, renderer, flashlight, texLoader, ac = null, curTarget = null, texTerrazzo, texGreenWall, texRope;
+  let keys = {}, yaw = 0, pitch = 0, items = [], walls = [], loop = 0, lightOn = true, gameOver = false, lastTime = 0, paperOpen = false, readNote = false, dangerBehind = false;
 
   function go(id) {
     document.querySelectorAll('.screen').forEach(s => s.classList.remove('on'));
@@ -136,6 +122,15 @@
     const v = document.getElementById('name').value.trim();
     if (!v) { alert("請先在簽到簿寫下名字。"); return; }
     pName = v; go('ear');
+  }
+  function whisper(text) {
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = 'zh-TW'; u.pitch = 0.52; u.rate = 0.72;
+      u.volume = Math.min(1, parseFloat(document.getElementById('vol0').value || 1));
+      window.speechSynthesis.speak(u);
+    }
   }
   function beep(pan, freq, dur, type='sine', delay=0, vol=0.22) {
     if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)();
@@ -149,20 +144,48 @@
     o.connect(p).connect(g).connect(ac.destination);
     o.start(ac.currentTime + delay); o.stop(ac.currentTime + delay + dur + 0.05);
   }
-  function testEar() { beep(-1, 210, 0.45, 'sine', 0, 0.25); beep(1, 170, 0.55, 'triangle', 0.7, 0.25); }
+  function testEar() {
+    beep(-1, 190, 0.4, 'sine', 0, 0.25); beep(1, 150, 0.5, 'triangle', 0.65, 0.25);
+    whisper(`${pName}，今晚學校送煞，不要回頭。`);
+  }
   function isCalm() { return document.getElementById('calm').checked || document.getElementById('calm2').checked; }
+
+  // 程序化生成《草繩》等級寫實材質（台灣磨石子地、斑駁綠油漆牆裙、粗麻草繩）
+  function makeTextures() {
+    const c1 = document.createElement('canvas'); c1.width = c1.height = 256; const g1 = c1.getContext('2d');
+    g1.fillStyle = '#262420'; g1.fillRect(0, 0, 256, 256);
+    for (let i = 0; i < 1800; i++) {
+      g1.fillStyle = ['#3d3a34', '#161512', '#524e46'][i % 3];
+      g1.fillRect(Math.random()*256, Math.random()*256, 2, 2);
+    }
+    texTerrazzo = new THREE.CanvasTexture(c1); texTerrazzo.wrapS = texTerrazzo.wrapT = THREE.RepeatWrapping; texTerrazzo.repeat.set(3, 18);
+
+    const c2 = document.createElement('canvas'); c2.width = c2.height = 256; const g2 = c2.getContext('2d');
+    g2.fillStyle = '#1b3828'; g2.fillRect(0, 0, 256, 256);
+    for (let i = 0; i < 650; i++) {
+      g2.fillStyle = i % 2 === 0 ? 'rgba(10,12,10,0.35)' : 'rgba(65,60,52,0.25)';
+      g2.fillRect(Math.random()*256, Math.random()*256, Math.random()*14, Math.random()*8);
+    }
+    texGreenWall = new THREE.CanvasTexture(c2); texGreenWall.wrapS = texGreenWall.wrapT = THREE.RepeatWrapping; texGreenWall.repeat.set(14, 1);
+
+    const c3 = document.createElement('canvas'); c3.width = 64; c3.height = 256; const g3 = c3.getContext('2d');
+    g3.fillStyle = '#6e4e2e'; g3.fillRect(0, 0, 64, 256);
+    g3.strokeStyle = '#3b2612'; g3.lineWidth = 5;
+    for (let y = -32; y < 280; y += 16) { g3.beginPath(); g3.moveTo(0, y); g3.lineTo(64, y + 24); g3.stroke(); }
+    texRope = new THREE.CanvasTexture(c3); texRope.wrapS = texRope.wrapT = THREE.RepeatWrapping; texRope.repeat.set(1, 45);
+  }
 
   function startGame() {
     if (typeof THREE === 'undefined') { alert("場景載入中，請等 2 秒再按進門！"); return; }
     go(null); document.getElementById('hud').style.display = 'block';
     init3D(); lockPtr();
-    setInterval(() => { if (!gameOver) { beep(0, 55, 0.16, 'sine', 0, 0.2); beep(0, 46, 0.2, 'sine', 0.24, 0.16); } }, 2100);
-    say(`你從課桌上驚醒，整間教室空無一人……用 WASD 走動找出離開教室的密碼。`);
+    setInterval(() => { if (!gameOver) { beep(0, 52, 0.16, 'sine', 0, 0.22); beep(0, 44, 0.2, 'sine', 0.24, 0.18); } }, 2100);
+    buildLoop();
   }
   function lockPtr() { document.body.requestPointerLock(); }
   document.addEventListener('pointerlockchange', () => {
-    const locked = document.pointerLockElement === document.body, lockOpen = document.getElementById('lock-modal').style.display === 'flex';
-    if (!locked && !gameOver && !lockOpen && !paperOpen) go('pause');
+    const locked = document.pointerLockElement === document.body;
+    if (!locked && !gameOver && !paperOpen) go('pause');
     else if (locked) go(null);
   });
   document.addEventListener('mousemove', e => {
@@ -177,7 +200,7 @@
   window.addEventListener('keydown', e => {
     keys[e.code] = true;
     if (e.code === 'KeyF' && !gameOver && flashlight) {
-      lightOn = !lightOn; flashlight.intensity = lightOn ? 3.6 : 0;
+      lightOn = !lightOn; flashlight.intensity = lightOn ? 3.8 : 0;
       document.getElementById('goal').innerText = `手電筒：${lightOn ? '開啟' : '關閉'} (F)`;
       beep(0, 300, 0.08, 'square', 0, 0.18);
     }
@@ -185,132 +208,118 @@
   });
   window.addEventListener('keyup', e => keys[e.code] = false);
 
-  function readPaper(html) { paperOpen = true; document.exitPointerLock(); document.getElementById('ptext').innerHTML = html; go('paper'); }
+  function readPaper(html) { paperOpen = true; readNote = true; document.exitPointerLock(); document.getElementById('ptext').innerHTML = html; go('paper'); }
   function closePaper() { if (!paperOpen) return; paperOpen = false; go(null); lockPtr(); }
   function flashGhost() {
     if (isCalm() || gameOver) return;
     const sub = document.getElementById('subliminal'); sub.style.display = 'block';
-    beep(0, 65, 0.25, 'sawtooth', 0, 0.4); setTimeout(() => sub.style.display = 'none', 140);
+    beep(0, 65, 0.25, 'sawtooth', 0, 0.45); setTimeout(() => sub.style.display = 'none', 150);
   }
   function init3D() {
-    texLoader = new THREE.TextureLoader(); scene = new THREE.Scene(); scene.fog = new THREE.FogExp2(0x050403, 0.09);
+    texLoader = new THREE.TextureLoader(); makeTextures();
+    scene = new THREE.Scene(); scene.fog = new THREE.FogExp2(0x050403, 0.085);
     camera = new THREE.PerspectiveCamera(68, window.innerWidth / window.innerHeight, 0.1, 50);
-    camera.position.set(0, 1.6, 4); yaw = 0; pitch = 0;
-    renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: "high-performance" });
-    renderer.setPixelRatio(1); renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+    renderer.setSize(window.innerWidth, window.innerHeight);
     document.body.appendChild(renderer.domElement);
-    setupLights(); buildClassroom(); lastTime = performance.now(); requestAnimationFrame(animate);
+    flashlight = new THREE.SpotLight(0xfff0dd, 3.8, 32, Math.PI / 3.5, 0.65, 0.85);
+    camera.add(flashlight); camera.add(flashlight.target);
+    lastTime = performance.now(); requestAnimationFrame(animate);
   }
-  function setupLights() {
-    scene.add(new THREE.AmbientLight(0x262420, 0.5));
-    if (!flashlight) {
-      flashlight = new THREE.SpotLight(0xffeedd, 3.6, 30, Math.PI / 3.6, 0.55, 0.85);
-      camera.add(flashlight); camera.add(flashlight.target);
-    }
-    flashlight.position.set(0, 0, 0); flashlight.target.position.set(0, 0, -5);
-    flashlight.intensity = lightOn ? 3.6 : 0; scene.add(camera);
-  }
-  function addBox(x, y, z, w, h, d, color, isWall=true, texUrl=null) {
-    const mat = texUrl ? new THREE.MeshLambertMaterial({ map: texLoader.load(texUrl) }) : new THREE.MeshLambertMaterial({ color });
+  function addBox(x, y, z, w, h, d, mat, isWall=true) {
     const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
     mesh.position.set(x, y, z); scene.add(mesh);
     if (isWall) walls.push({ minX: x - w/2 - 0.35, maxX: x + w/2 + 0.35, minZ: z - d/2 - 0.35, maxZ: z + d/2 + 0.35 });
     return mesh;
   }
-  function buildClassroom() {
-    addBox(0, -0.1, 0, 12, 0.2, 14, 0x1a1714, false); addBox(0, 3.6, 0, 12, 0.2, 14, 0x0e0d0b, false);
-    addBox(0, 1.8, -7, 12, 3.6, 0.3, 0x262420, true, 'OIG1.jfif'); addBox(0, 1.8, 7, 12, 3.6, 0.3, 0x262420, true, 'OIG1.jfif');
-    addBox(-6, 1.8, 0, 0.3, 3.6, 14, 0x22201d, true, 'OIG1.jfif'); addBox(6, 1.8, 0, 0.3, 3.6, 14, 0x22201d, true, 'OIG1.jfif');
-    for (let r = -3; r <= 3; r += 3) for (let c = -3; c <= 3; c += 3) addBox(c, 0.45, r, 1.1, 0.9, 0.8, 0x362417);
 
-    const board = addBox(0, 1.9, -6.75, 5.2, 1.8, 0.1, 0xffffff, false, 'OIG1.jfif');
-    items.push({ mesh: board, label: "按 E 調查血字黑板", act: () => {
-      flashGhost();
-      readPaper(`黑板上用紅粉筆寫著：<br>「你們都還在嗎？我一直在這裡等你們——<b>${pName}</b>」<br><br>右下角的值日生欄位寫著數字：<b>【1】</b>`);
-    }});
-    const clock = addBox(4.2, 2.6, -6.75, 0.7, 0.7, 0.1, 0xcccccc, false);
-    items.push({ mesh: clock, label: "按 E 查看掛鐘", act: () => say(`掛鐘指針斷了，沾著血跡死死停在【4】點鐘。`) });
-    const desk = addBox(-3, 0.95, 3, 0.45, 0.1, 0.35, 0x991515, false);
-    items.push({ mesh: desk, label: "按 E 閱讀桌上紙條", act: () => {
-      readPaper(`紙條上潦草寫著：<br>「<b>不要回頭。</b><br>前門密碼第一位是 <b>【0】</b>，在走廊被盯上時記得按 F 關燈。」`);
-    }});
-    const bag = addBox(3.5, 0.4, 5.5, 0.6, 0.6, 0.5, 0x161c2b, false);
-    items.push({ mesh: bag, label: "按 E 翻看角落書包", act: () => say(`書包裡掉出一張沾血學生證，學號尾數是【3】。`) });
-    const door = addBox(-5.75, 1.3, -4.5, 0.2, 2.6, 1.4, 0x3d2512, false);
-    items.push({ mesh: door, label: "按 E 開啟教室前門", act: () => {
-      document.exitPointerLock(); document.getElementById('lock-modal').style.display = 'flex';
-      document.querySelectorAll('.digit')[0].focus();
-    }});
-  }
-  function buildCorridor() {
+  function buildLoop() {
     while(scene.children.length > 0) scene.remove(scene.children[0]);
-    walls = []; items = []; camera.position.set(0, 1.6, 11); yaw = 0; pitch = 0; setupLights();
+    walls = []; items = []; readNote = false; dangerBehind = false;
+    camera.position.set(0, 1.6, 12); yaw = 0; pitch = 0;
+    document.getElementById('hour').innerText = HOURS[loop] || "卯時・終輪";
 
-    addBox(0, -0.1, 0, 5, 0.2, 28, 0x161514, false); addBox(0, 3.6, 0, 5, 0.2, 28, 0x0c0b0a, false);
-    addBox(-2.5, 1.8, 0, 0.3, 3.6, 28, 0x22201e, true, 'OIG4.vOWTCkutS02IcAMa.jfif'); addBox(2.5, 1.8, 0, 0.3, 3.6, 28, 0x22201e, true, 'OIG4.vOWTCkutS02IcAMa.jfif');
-    addBox(0, 1.8, 14, 5, 3.6, 0.3, 0x22201e, true, 'OIG4.vOWTCkutS02IcAMa.jfif'); addBox(0, 1.8, -14, 5, 3.6, 0.3, 0x22201e, true, 'OIG4.vOWTCkutS02IcAMa.jfif');
+    scene.add(new THREE.AmbientLight(0x262420, 0.48));
+    flashlight.position.set(0, 0, 0); flashlight.target.position.set(0, 0, -5);
+    flashlight.intensity = lightOn ? 3.8 : 0; scene.add(camera);
 
-    const hideDoor = addBox(-2.3, 1.3, 5, 0.2, 2.6, 1.4, 0x4a1515, false);
-    items.push({ mesh: hideDoor, label: "按 E 躲進 302 門縫陰影！", act: () => {
-      if (isHiding) return;
-      isHiding = true; clearInterval(panicTimer); document.getElementById('timer').style.display = 'none';
-      ghostMesh.position.set(1.6, 1.25, -4); beep(0, 70, 0.5, 'sine', 0, 0.4);
-      say(`千鈞一髮！長髮黑影從你面前走了過去……快往前撿鑰匙衝向盡頭安全門！`);
+    addBox(0, -0.1, 0, 4.6, 0.2, 30, new THREE.MeshStandardMaterial({ map: texTerrazzo, roughness: 0.7 }), false);
+    addBox(0, 3.6, 0, 4.6, 0.2, 30, new THREE.MeshLambertMaterial({ color: 0x0e0d0b }), false);
+    const rope = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 25, 8), new THREE.MeshStandardMaterial({ map: texRope, roughness: 0.9 }));
+    rope.rotation.x = Math.PI / 2; rope.position.set(0, 0.03, -1); scene.add(rope);
+
+    const upperWallMat = new THREE.MeshLambertMaterial({ map: texLoader.load('OIG4.vOWTCkutS02IcAMa.jfif') });
+    const greenWallMat = new THREE.MeshStandardMaterial({ map: texGreenWall, roughness: 0.85 });
+    [-2.3, 2.3].forEach(x => {
+      addBox(x, 0.65, 0, 0.25, 1.3, 30, greenWallMat, true);
+      addBox(x, 2.45, 0, 0.25, 2.3, 30, upperWallMat, true);
+    });
+    const endWallMat = new THREE.MeshLambertMaterial({ map: texLoader.load('OIG1.jfif') });
+    addBox(0, 1.8, 15, 4.6, 3.6, 0.3, endWallMat, true);
+    addBox(0, 1.8, -15, 4.6, 3.6, 0.3, endWallMat, true);
+
+    const notes = [
+      `<b>【戌時筆記】</b><br>今晚學校在送煞。沿著地上的草繩往前推開安全門，<b>千萬不要回頭看</b>。`,
+      `<b>【亥時筆記】</b><br>為什麼又走回這條走廊了？剛剛背後好像有高跟鞋聲……<b>聽到腳步聲時絕對別轉身！</b>`,
+      `<b>【子時筆記】</b><br>黑板上的值日生寫著「<b>${pName}</b>」。前方陰氣太重，立刻按 <b>F 關燈</b> 摸黑走過去！`,
+      `<b>【丑時筆記】</b><br>她已經發現你在走廊裡了。保持背對她、不開燈、不回頭，就能撐到天亮。`,
+      `<b>【寅時筆記】</b><br>最後一輪了……關燈推開盡頭那扇門，天就亮了。<b>不要回頭，${pName}。</b>`
+    ];
+    addBox(-1.4, 0.45, 4, 0.9, 0.8, 0.7, new THREE.MeshLambertMaterial({ color: 0x3b2718 }), true);
+    const noteMesh = addBox(-1.4, 0.88, 4, 0.35, 0.04, 0.28, new THREE.MeshBasicMaterial({ color: 0xdfd5c5 }), false);
+    items.push({ mesh: noteMesh, label: "按 E 閱讀課桌上的紙條", act: () => {
+      readPaper(notes[loop] || notes[4]);
+      if (loop >= 1) {
+        dangerBehind = true;
+        beep(-1, 85, 0.3, 'square', 0.2, 0.35); beep(1, 80, 0.3, 'square', 0.7, 0.35);
+        whisper("不要回頭……");
+      }
+      if (loop === 2) flashGhost();
     }});
-    const keyMesh = addBox(1.7, 0.15, -1, 0.4, 0.12, 0.4, 0xd4af37, false);
-    items.push({ mesh: keyMesh, label: "按 E 撿起安全門鑰匙", act: () => {
-      hasKey = true; keyMesh.visible = false; ghostMesh.position.set(camera.position.x, 1.25, camera.position.z + 4.8);
-      beep(0, 95, 0.9, 'sawtooth', 0, 0.4); say(`鑰匙到手了——但身後傳來低語！按 F 關手電筒，快衝向盡頭安全門！`);
-    }});
-    const exitDoor = addBox(0, 1.4, -13.7, 2.2, 2.8, 0.2, 0xffffff, false, 'OIG4.vOWTCkutS02IcAMa.jfif');
-    items.push({ mesh: exitDoor, label: "按 E 打開走廊盡頭安全門", act: () => {
-      if (!hasKey) say(`安全門被鎖住了！走廊中段地上好像有金屬反光……`);
-      else {
+
+    const endDoor = addBox(0, 1.4, -14.7, 2.0, 2.8, 0.2, new THREE.MeshLambertMaterial({ map: texLoader.load('OIG4.vOWTCkutS02IcAMa.jfif') }), false);
+    items.push({ mesh: endDoor, label: "按 E 推開盡頭安全門", act: () => {
+      if (!readNote) { say("先看看旁邊課桌上的紙條寫了什麼……"); return; }
+      if (loop >= 2 && lightOn) { jumpscare(`紙條說過要按 F 關燈才能走過去，${pName}！`); return; }
+      loop++;
+      if (loop >= 5) {
         gameOver = true; document.exitPointerLock(); document.getElementById('hud').style.display = 'none';
-        document.getElementById('danger-tint').style.background = 'rgba(180,0,0,0)'; go('end');
-        document.getElementById('eh').innerText = "逃出生天？"; document.getElementById('et').innerText = `${pName}，你推開綠色安全門衝出了教學樓……`;
-        setTimeout(() => { gameOver = false; jumpscare(`門外還是教室……你從來沒有離開過，${pName}！`); }, 2200);
+        go('end'); document.getElementById('eh').innerText = "【卯時・天亮了】";
+        document.getElementById('et').innerText = `${pName}，你忍住恐懼沒有回頭，推開鐵門迎來了清晨的陽光。`;
+      } else {
+        beep(0, 110, 0.4, 'sine', 0, 0.3); buildLoop();
+        say(`門推開了——但外面依然是同一條走廊（${HOURS[loop]}）……`);
       }
     }});
-
-    ghostMesh = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 2.3), new THREE.MeshBasicMaterial({ map: texLoader.load('OIG2.jfif'), side: THREE.DoubleSide }));
-    ghostMesh.position.set(-1.6, 1.25, 2); scene.add(ghostMesh);
-
-    let leftTime = 5.0; const tBox = document.getElementById('timer'); tBox.style.display = 'block';
-    panicTimer = setInterval(() => {
-      if (gameOver || isHiding) { clearInterval(panicTimer); tBox.style.display = 'none'; return; }
-      leftTime -= 0.1; tBox.innerText = `高跟鞋聲逼近：${leftTime.toFixed(1)} 秒`;
-      if (Math.round(leftTime * 10) % 10 === 0) beep(leftTime % 2 === 0 ? -1 : 1, 95, 0.12, 'square', 0, 0.35);
-      if (leftTime <= 0) { clearInterval(panicTimer); jumpscare(`你來不及躲起來，她直接衝到了你臉前，${pName}！`); }
-    }, 100);
+    say(`沿著地上的草繩前進，先閱讀課桌上的紙條（按 E）。`);
   }
+
   function say(txt) { const c = document.getElementById('cap'); c.innerText = txt; clearTimeout(window.capT); window.capT = setTimeout(() => c.innerText = '', 4500); }
-  function moveNext(el, idx) { if (el.value.length === 1 && idx < 3) document.querySelectorAll('.digit')[idx + 1].focus(); }
-  function closeLock() { document.getElementById('lock-modal').style.display = 'none'; lockPtr(); }
-  function checkCode() {
-    const code = Array.from(document.querySelectorAll('.digit')).map(i => i.value).join('');
-    document.getElementById('lock-modal').style.display = 'none';
-    if (code === '0413') {
-      stage = 2; document.getElementById('hour').innerText = "子時・亡命走廊";
-      buildCorridor(); lockPtr(); say(`你衝出了教室！只有 5 秒鐘，快往前走按 E 躲進左側「302 門縫陰影」！`);
-    } else jumpscare(`密碼錯誤……她就站在你身後，${pName}！`);
-  }
   function jumpscare(msg) {
-    if (gameOver) return; gameOver = true; clearInterval(panicTimer); document.exitPointerLock();
+    if (gameOver) return; gameOver = true; document.exitPointerLock();
     document.getElementById('hud').style.display = 'none';
     const calm = isCalm(), js = document.getElementById('jumpscare');
     document.getElementById('scare-msg').innerText = msg; js.style.display = 'flex';
     beep(0, 880, 1.2, 'sawtooth', 0, calm ? 0.18 : 0.6); beep(0, 62, 1.3, 'square', 0, calm ? 0.18 : 0.65);
+    whisper(`你看到我了嗎，${pName}？`);
     if (!calm) { let c = 0; const iv = setInterval(() => { js.style.background = c++ % 2 === 0 ? '#800' : '#000'; if (c > 10) clearInterval(iv); }, 75); }
     setTimeout(() => {
-      js.style.display = 'none'; document.getElementById('danger-tint').style.background = 'rgba(180,0,0,0)';
-      go('end'); document.getElementById('eh').innerText = "永遠的值日生"; document.getElementById('et').innerText = `隔天早上，簽到簿上的「${pName}」被人用紅筆圈了起來。`;
-    }, 2000);
+      js.style.display = 'none'; go('end');
+      document.getElementById('eh').innerText = "【你回頭了】";
+      document.getElementById('et').innerText = `隔天早自習，簽到簿上的「${pName}」被人用紅筆圈了起來。`;
+    }, 2100);
   }
   function animate(now) {
     if (gameOver) return; requestAnimationFrame(animate);
     const dt = Math.min((now - lastTime) / 16.67, 2.5); lastTime = now;
     camera.rotation.order = 'YXZ'; camera.rotation.y = yaw; camera.rotation.x = pitch; camera.rotation.z = 0;
+
+    if (dangerBehind && Math.abs(Math.sin(yaw / 2)) > 0.82) {
+      jumpscare(`不是叫你不要回頭嗎，${pName}？`);
+      return;
+    }
+
     const speed = 0.08 * dt, forward = new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw)), right = new THREE.Vector3(Math.cos(yaw), 0, -Math.sin(yaw));
     let nx = camera.position.x, nz = camera.position.z;
     if (keys['KeyW']) { nx += forward.x * speed; nz += forward.z * speed; }
@@ -321,14 +330,6 @@
     curTarget = null; document.getElementById('act').innerText = "";
     for (let item of items) {
       if (item.mesh.visible && camera.position.distanceTo(item.mesh.position) < 2.6) { curTarget = item; document.getElementById('act').innerText = item.label; break; }
-    }
-    if (stage === 2 && ghostMesh && isHiding) {
-      const dist = ghostMesh.position.distanceTo(camera.position), dir = new THREE.Vector3().subVectors(camera.position, ghostMesh.position).normalize();
-      const ghostSpeed = (lightOn ? (hasKey ? 0.045 : 0.025) : 0.008) * dt;
-      ghostMesh.position.x += dir.x * ghostSpeed; ghostMesh.position.z += dir.z * ghostSpeed; ghostMesh.lookAt(camera.position.x, 1.25, camera.position.z);
-      const tint = document.getElementById('danger-tint');
-      tint.style.background = dist < 6 ? `rgba(180, 0, 0, ${Math.min(0.45, (6 - dist) / 13)})` : `rgba(180, 0, 0, 0)`;
-      if (dist < 1.15) jumpscare(`你看到我了嗎，${pName}？`);
     }
     renderer.render(scene, camera);
   }
