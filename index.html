@@ -126,7 +126,7 @@
   window.addEventListener('keydown', e => {
     keys[e.code] = true;
     if (e.code === 'KeyF' && !gameOver && flashlight) {
-      lightOn = !lightOn; flashlight.intensity = lightOn ? 2.3 : 0;
+      lightOn = !lightOn; flashlight.intensity = lightOn ? 3.2 : 0;
       document.getElementById('light-status').innerText = `手電筒：${lightOn ? '開啟' : '關閉'} (按 F 切換)`;
       playTone(300, 0.08, 'square');
     }
@@ -157,24 +157,24 @@
       playTone(58, 0.18, 'sine', 0.22);
       setTimeout(() => { if (!gameOver) playTone(48, 0.22, 'sine', 0.18); }, 240);
       if (lightOn && Math.random() < 0.25 && flashlight) {
-        flashlight.intensity = 0.15;
-        setTimeout(() => { if (lightOn && flashlight) flashlight.intensity = 2.3; }, 90);
-        setTimeout(() => { if (lightOn && flashlight) flashlight.intensity = 0.25; }, 180);
-        setTimeout(() => { if (lightOn && flashlight) flashlight.intensity = 2.3; }, 260);
+        flashlight.intensity = 0.2;
+        setTimeout(() => { if (lightOn && flashlight) flashlight.intensity = 3.2; }, 90);
+        setTimeout(() => { if (lightOn && flashlight) flashlight.intensity = 0.3; }, 180);
+        setTimeout(() => { if (lightOn && flashlight) flashlight.intensity = 3.2; }, 260);
       }
     }, 2000);
   }
   function init3D() {
     texLoader = new THREE.TextureLoader();
-    scene = new THREE.Scene(); scene.fog = new THREE.FogExp2(0x010102, 0.13);
-    camera = new THREE.PerspectiveCamera(68, window.innerWidth / window.innerHeight, 0.1, 40);
+    scene = new THREE.Scene(); scene.fog = new THREE.FogExp2(0x010102, 0.11);
+    camera = new THREE.PerspectiveCamera(68, window.innerWidth / window.innerHeight, 0.1, 45);
     camera.position.set(0, 1.6, 4); yaw = 0; pitch = 0;
     renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: "high-performance" });
     renderer.setPixelRatio(1); renderer.setSize(window.innerWidth, window.innerHeight);
     document.body.appendChild(renderer.domElement);
 
-    scene.add(new THREE.AmbientLight(0x181c24, 0.35));
-    flashlight = new THREE.SpotLight(0xffeedd, 2.3, 16, Math.PI / 6, 0.55, 1.1);
+    scene.add(new THREE.AmbientLight(0x1c212b, 0.4));
+    flashlight = new THREE.SpotLight(0xffeedd, 3.2, 26, Math.PI / 4, 0.55, 0.9);
     flashlight.position.set(0, 0, 0);
     camera.add(flashlight); camera.add(flashlight.target); flashlight.target.position.set(0, 0, -5);
     scene.add(camera);
@@ -216,7 +216,7 @@
   function buildCorridor() {
     while(scene.children.length > 0) scene.remove(scene.children[0]);
     walls = []; interactables = [];
-    scene.add(new THREE.AmbientLight(0x141720, 0.3)); scene.add(camera);
+    scene.add(new THREE.AmbientLight(0x181c26, 0.35)); scene.add(camera);
     camera.position.set(0, 1.6, 11); yaw = 0; pitch = 0;
 
     addBox(0, -0.1, 0, 5, 0.2, 28, 0x131317, false);
