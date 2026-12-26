@@ -6,8 +6,7 @@
 <meta name="author" content="IG: @jianxi_jian">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <style>
-  *{box-sizing:border-box;user-select:none}
-  body,html{margin:0;padding:0;width:100%;height:100%;background:#030202;color:#d8d0c5;font-family:"Microsoft JhengHei",serif;overflow:hidden}
+  body,html{margin:0;padding:0;width:100%;height:100%;background:#030202;color:#d8d0c5;font-family:"Microsoft JhengHei",serif;overflow:hidden;user-select:none}
   canvas{display:block;position:fixed;inset:0;z-index:1}
   .screen{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;background:#030202;z-index:30}
   .screen.on{display:flex}
@@ -15,12 +14,12 @@
   p{line-height:1.9;color:#b5ada2;font-size:1rem;margin:6px 0}
   button{margin-top:16px;padding:10px 26px;background:transparent;color:#e2dad0;border:1px solid #4a443d;font-size:1rem;letter-spacing:.2em;cursor:pointer;font-family:inherit}
   button:hover{border-color:#b81d1d;color:#fff;background:rgba(184,29,29,.25)}
-  input[type="text"]{background:transparent;border:none;border-bottom:1px solid #524b43;color:#fff;padding:8px;font-size:1.2rem;text-align:center;margin:14px 0;outline:none}
+  input{background:transparent;border:none;border-bottom:1px solid #524b43;color:#fff;padding:8px;font-size:1.2rem;text-align:center;margin:14px 0;outline:none}
   .mark{font-size:4rem;font-weight:900;letter-spacing:.18em;color:#e8e0d5;margin-bottom:8px}
   .mark b:first-child{color:#b81d1d}
   #vignette{position:fixed;inset:0;pointer-events:none;z-index:5;background:radial-gradient(circle,transparent 36%,rgba(0,0,0,.95) 100%)}
   #tint{position:fixed;inset:0;pointer-events:none;z-index:6;background:rgba(180,0,0,0)}
-  #wm{position:fixed;bottom:10px;right:14px;z-index:40;color:rgba(255,255,255,0.45);font-size:0.85rem;letter-spacing:0.1em;pointer-events:none;text-shadow:0 1px 4px #000}
+  #wm{position:fixed;bottom:10px;right:14px;z-index:40;color:rgba(255,255,255,.45);font-size:.85rem;letter-spacing:.1em;pointer-events:none}
   #hud{position:fixed;inset:0;pointer-events:none;z-index:10;display:none}
   #dot{position:absolute;top:50%;left:50%;width:5px;height:5px;background:#fff;border-radius:50%;transform:translate(-50%,-50%)}
   #act{position:absolute;top:55%;left:50%;transform:translateX(-50%);color:#fff3cc;font-size:1.1rem;font-weight:bold;text-shadow:0 0 8px #000}
@@ -35,7 +34,7 @@
   @keyframes shake{0%{transform:translate(10px,8px) scale(1.08)}50%{transform:translate(-10px,-8px) scale(1.18)}100%{transform:translate(8px,-8px) scale(1.08)}}
 </style>
 <script>
-(function(){var s=document.createElement('script');s.src=['https:/','cdnjs'+'.cloudflare'+'.com','ajax','libs','three.js','r128','three.min.js'].join('/');document.head.appendChild(s);})();
+(function(){var s=document.createElement('script');s.src=atob('aHR0cHM6Ly9jZG5qcy5jbG91ZGZsYXJlLmNvbS9hamF4L2xpYnMvdGhyZWUuanMvcjEyOC90aHJlZS5taW4uanM=');document.head.appendChild(s);})();
 </script>
 </head>
 <body>
@@ -43,166 +42,213 @@
 <section id="warn" class="screen on"><h1>開始之前</h1><p>包含高壓追逐、突發巨響、貼臉驚嚇與格鬥死鬥。</p><label><input type="checkbox" id="calm"> 降低閃光</label><button onclick="go('sign')">我已了解</button></section>
 <section id="sign" class="screen"><h1>簽到簿</h1><p>請寫下你的名字。</p><input id="name" type="text" maxlength="6" placeholder="輸入名字"><button onclick="saveSign()">簽名</button></section>
 <section id="ear" class="screen"><h1>戴上耳機</h1><p>調整音量，準備進入晚自習。</p><label>音量 <input type="range" id="vol0" min="0" max="1" step="0.05" value="0.85"></label><div><button onclick="testEar()">試聽</button> <button onclick="sfxChase.pause();go('title')">聽得見</button></div></section>
-<section id="title" class="screen"><div class="mark"><b>晚</b><b>自習</b></div><p>第二扇門後死命狂奔，第四段撿起短刀，<br>推開第五扇門在明亮格鬥台與她決一死戰！</p><button onclick="startGame()">進門</button><p style="font-size:0.82rem;color:#6e685f;margin-top:20px">© 2026 作者 IG：@jianxi_jian｜歡迎分享連結，請勿複製或盜用</p></section>
+<section id="title" class="screen"><div class="mark"><b>晚</b><b>自習</b></div><p>第二扇門後死命狂奔，第四段撿起短刀，<br>推開第五扇門在明亮格鬥台與她決一死戰！</p><button onclick="startGame()">進門</button><p style="font-size:.82rem;color:#6e685f;margin-top:20px">© 2026 作者 IG：@jianxi_jian｜歡迎分享連結，請勿複製或盜用</p></section>
 <section id="pause" class="screen" style="background:rgba(3,2,2,.9)"><h1>暫停</h1><label>視角速度 <input type="range" id="sens" min="0.4" max="2.2" step="0.1" value="1"></label><div><button onclick="document.body.requestPointerLock()">繼續</button> <button onclick="location.reload()">回標題</button></div></section>
 <div id="hud"><div id="dot"></div><div id="act"></div><div id="hour">第一段走廊</div><div id="goal">F 開關手電筒</div><div id="hp-bars"><div class="hp-box"><span id="p-txt">你的血量：100</span><div class="hp-fill" id="p-bar" style="background:#2ea043"></div></div><div class="hp-box"><span id="g-txt">怨靈血量：100</span><div class="hp-fill" id="g-bar"></div></div></div><div id="cap"></div></div>
 <div id="jumpscare"><img id="scare-pic" src="OIG2.jfif"><p id="scare-msg" style="color:#ff2222;font-size:1.6rem;font-weight:bold;margin-top:14px"></p></div>
 <section id="end" class="screen"><h1 id="eh"></h1><p id="et" style="font-size:1.2rem;color:#ffdddd"></p><button onclick="location.reload()">再挑戰一次</button></section>
 
 <script>
-const sfxIntro=new Audio('arctsound-horror-intro-615556.mp3');sfxIntro.loop=true;
-const sfxChase=new Audio('audioatlanta-evil-jingle-christmas-horror-trailer-short-2-635739.mp3');sfxChase.loop=true;
-const sfxHit=new Audio('universfield-horror-impact-hit-567238.mp3');
-let pName="同學",scene,camera,renderer,flash,fTgt,curTgt=null,ghost=null,knife=null,mats={},keys={};
-let yaw=0,pitch=0,fYaw=0,fPitch=0,items=[],walls=[],stage=1,lightOn=true,gameOver=false,lastT=0,bob=0,corner=false,hasKnife=false;
-let pHP=100,gHP=100,slash=0,atkCD=0,hitCD=0;
+const m=(a,b)=>a/(1/b), $=id=>document.getElementById(id);
+const sfxIntro=new Audio('arctsound-horror-intro-615556.mp3'), sfxChase=new Audio('audioatlanta-evil-jingle-christmas-horror-trailer-short-2-635739.mp3'), sfxHit=new Audio('universfield-horror-impact-hit-567238.mp3');
+sfxIntro.loop=sfxChase.loop=true;
+let pName="同學",scene,camera,renderer,flash,fTgt,curTgt=null,ghost=null,knife=null,mats={},keys={},items=new Array(),walls=new Array(),portal=null,actx=null;
+let yaw=0,pitch=0,fYaw=0,fPitch=0,stage=1,lightOn=true,gameOver=false,lastT=0,bob=0,corner=false,hasKnife=false,pHP=100,gHP=100,slash=0,atkCD=0,hitCD=0,voiceCD=0,fleeing=false,fleeTime=0;
 
-const vol=()=>parseFloat(document.getElementById('vol0').value||0.85);
-function playSfx(a,s=1){try{a.pause();a.currentTime=0;a.volume=Math.min(1,vol()*s);a.play().catch(()=>{});}catch(e){}}
-function go(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));if(id)document.getElementById(id).classList.add('on');if(id==='ear')testEar();}
-function saveSign(){const v=document.getElementById('name').value.trim();if(!v)return alert("請輸入名字");pName=v;go('ear');}
-function testEar(){playSfx(sfxChase,0.75);}
-function speak(t){if('speechSynthesis'in window){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='zh-TW';u.pitch=0.65;u.volume=vol();speechSynthesis.speak(u);}}
-function say(t){const c=document.getElementById('cap');c.innerText=t;clearTimeout(window.ct);window.ct=setTimeout(()=>c.innerText='',5000);}
+const vol=()=>parseFloat($('vol0').value||0.85);
+const playSfx=(a,s=1)=>{try{a.pause();a.currentTime=0;a.volume=Math.min(1,m(vol(),s));a.play().catch(()=>{});}catch(e){}};
+const go=id=>{document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));if(id)$(id).classList.add('on');if(id==='ear')testEar();};
+const saveSign=()=>{const v=$('name').value.trim();if(!v)return alert("請輸入名字");pName=v;go('ear');};
+const testEar=()=>playSfx(sfxChase,0.75);
+const speak=(t,p=0.65,r=1)=>{if('speechSynthesis'in window){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='zh-TW';u.pitch=p;u.rate=r;u.volume=vol();speechSynthesis.speak(u);}};
+const ghostVoice=(t,f=true)=>{if(!('speechSynthesis'in window))return;if(!f&&speechSynthesis.speaking)return;speak(t,0.28,0.78);};
+const say=t=>{$('cap').innerText=t;clearTimeout(window.ct);window.ct=setTimeout(()=>$('cap').innerText='',5000);};
+
+function playScream(){
+  try{
+    if(!actx)actx=new(window.AudioContext||window.webkitAudioContext)();
+    if(actx.state==='suspended')actx.resume();
+    const now=actx.currentTime;
+    new Array(920,1380).forEach((f,i)=>{
+      const o=actx.createOscillator(),g=actx.createGain();
+      o.type=i===0?'sawtooth':'sine';o.frequency.setValueAtTime(f,now);o.frequency.exponentialRampToValueAtTime(m(f,1.45),now+0.25);o.frequency.exponentialRampToValueAtTime(m(f,0.55),now+1.4);
+      g.gain.setValueAtTime(0.01,now);g.gain.linearRampToValueAtTime(m(vol(),0.5),now+0.08);g.gain.exponentialRampToValueAtTime(0.001,now+1.45);
+      o.connect(g);g.connect(actx.destination);o.start(now);o.stop(now+1.5);
+    });
+  }catch(e){}
+}
 
 function makeMats(){
-  const loadTex=(f,rx,ry)=>{const t=new THREE.TextureLoader().load(f);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rx,ry);return t;};
-  const tFloor=loadTex('floor.png',8,8);
-  const tWall=loadTex('wall.png',7,1);
-  const tGreen=loadTex('wall.png',9,1);
-  mats.floor=new THREE.MeshStandardMaterial({map:tFloor,bumpMap:tFloor,bumpScale:0.025,roughness:.5});
-  mats.green=new THREE.MeshStandardMaterial({map:tGreen,bumpMap:tGreen,bumpScale:0.03,color:0x326647,roughness:.85});
-  mats.wall=new THREE.MeshStandardMaterial({map:tWall,bumpMap:tWall,bumpScale:0.04,color:0xd8d0c5,roughness:.92});
-  mats.rope=new THREE.MeshStandardMaterial({color:0x7d5834,roughness:.9});
-  mats.wood=new THREE.MeshStandardMaterial({color:0x3b2414,roughness:.75});
-  mats.ceil=new THREE.MeshStandardMaterial({color:0x12100e,roughness:.95});
-  mats.blade=new THREE.MeshStandardMaterial({color:0xdbeeff,metalness:.85,roughness:.2,emissive:0x224466});
-  mats.gold=new THREE.MeshStandardMaterial({color:0xd4af37,metalness:.7,roughness:.3});
+  const lt=(f,x,y)=>{const t=new THREE.TextureLoader().load(f);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(x,y);return t;};
+  const tF=lt('floor.png',8,8),tW=lt('wall.png',7,1),tG=lt('wall.png',9,1);
+  mats={
+    floor:new THREE.MeshStandardMaterial({map:tF,bumpMap:tF,bumpScale:.025,roughness:.5}),
+    green:new THREE.MeshStandardMaterial({map:tG,bumpMap:tG,bumpScale:.03,color:0x326647,roughness:.85}),
+    wall:new THREE.MeshStandardMaterial({map:tW,bumpMap:tW,bumpScale:.04,color:0xd8d0c5,roughness:.92}),
+    rope:new THREE.MeshStandardMaterial({color:0x7d5834,roughness:.9}),
+    wood:new THREE.MeshStandardMaterial({color:0x3b2414,roughness:.75}),
+    ceil:new THREE.MeshStandardMaterial({color:0x12100e,roughness:.95}),
+    blade:new THREE.MeshStandardMaterial({color:0xdbeeff,metalness:.85,roughness:.2,emissive:0x224466}),
+    gold:new THREE.MeshStandardMaterial({color:0xd4af37,metalness:.7,roughness:.3})
+  };
 }
+
+function make3DGhost(sc=1){
+  const g=new THREE.Group(),ft=new THREE.TextureLoader().load('OIG2.jfif');
+  const dm=new THREE.MeshStandardMaterial({color:0x2a0808,roughness:.9}),sm=new THREE.MeshStandardMaterial({color:0xc9c2b8,roughness:.7}),hm=new THREE.MeshStandardMaterial({color:0x080707,roughness:.95});
+  const body=new THREE.Mesh(new THREE.CylinderGeometry(.22,.48,1.55,12),dm);body.position.y=.78;
+  const head=new THREE.Mesh(new THREE.BoxGeometry(.36,.42,.34),sm);head.position.y=1.78;
+  const face=new THREE.Mesh(new THREE.PlaneGeometry(.34,.4),new THREE.MeshBasicMaterial({map:ft}));face.position.set(0,1.78,.175);
+  const hb=new THREE.Mesh(new THREE.BoxGeometry(.42,1.15,.18),hm);hb.position.set(0,1.45,-.14);
+  const ht=new THREE.Mesh(new THREE.BoxGeometry(.42,.14,.4),hm);ht.position.set(0,2.01,-.02);
+  const ag=new THREE.CylinderGeometry(.055,.04,.75,8),aL=new THREE.Mesh(ag,sm),aR=new THREE.Mesh(ag,sm);
+  aL.position.set(-.32,1.25,.18);aR.position.set(.32,1.25,.18);aL.rotation.x=aR.rotation.x=-.9;
+  g.add(body,head,face,hb,ht,aL,aR);g.userData={aL,aR,ms:new Array(body,head,hb,ht,aL,aR)};g.scale.set(sc,sc,sc);return g;
+}
+const flashRed=on=>{if(ghost&&ghost.userData)ghost.userData.ms.forEach(x=>{if(!x.userData.o)x.userData.o=x.material.color.getHex();x.material.color.setHex(on?0xff2222:x.userData.o);});};
 
 function startGame(){
   if(typeof THREE==='undefined')return alert("載入中，請等2秒再按進門");
-  go(null);document.getElementById('hud').style.display='block';playSfx(sfxIntro,0.65);
-  makeMats();scene=new THREE.Scene();
-  camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,0.1,45);
-  renderer=new THREE.WebGLRenderer({antialias:true});renderer.setSize(innerWidth,innerHeight);
-  document.body.appendChild(renderer.domElement);
+  go(null);$('hud').style.display='block';playSfx(sfxIntro,0.65);makeMats();
+  scene=new THREE.Scene();camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,0.1,45);
+  renderer=new THREE.WebGLRenderer({antialias:true});renderer.setSize(innerWidth,innerHeight);document.body.appendChild(renderer.domElement);
   flash=new THREE.SpotLight(0xfff1dc,4.8,25,Math.PI/4,0.78,1);fTgt=new THREE.Object3D();
   knife=new THREE.Group();
-  const b=new THREE.Mesh(new THREE.BoxGeometry(.03,.42,.08),mats.blade);b.position.y=.22;
-  const g=new THREE.Mesh(new THREE.BoxGeometry(.08,.03,.16),mats.gold);
-  const h=new THREE.Mesh(new THREE.CylinderGeometry(.025,.025,.14,8),mats.wood);h.position.y=-.08;
-  knife.add(b,g,h);knife.position.set(.32,-.26,-.48);knife.rotation.set(.35,-.2,.15);knife.visible=false;
+  const b=new THREE.Mesh(new THREE.BoxGeometry(.03,.42,.08),mats.blade),g=new THREE.Mesh(new THREE.BoxGeometry(.08,.03,.16),mats.gold),h=new THREE.Mesh(new THREE.CylinderGeometry(.025,.025,.14,8),mats.wood);
+  b.position.y=.22;h.position.y=-.08;knife.add(b,g,h);knife.position.set(.32,-.26,-.48);knife.rotation.set(.35,-.2,.15);knife.visible=false;
   camera.add(knife);document.body.requestPointerLock();lastT=performance.now();requestAnimationFrame(animate);buildStage();
 }
 
-document.addEventListener('pointerlockchange',()=>{const l=document.pointerLockElement===document.body;if(!l&&!gameOver)go('pause');else if(l)go(null);});
-document.addEventListener('mousemove',e=>{if(document.pointerLockElement===document.body&&Math.abs(e.movementX)<150){const s=parseFloat(document.getElementById('sens').value||1)*.0021;yaw-=e.movementX*s;pitch=Math.max(-1.15,Math.min(1.15,pitch-e.movementY*s));}});
-addEventListener('mousedown',e=>{if(document.pointerLockElement===document.body&&e.button===0&&!gameOver&&stage===5)slashAtk();});
+document.addEventListener('pointerlockchange',()=>{const l=document.pointerLockElement===document.body;if(!l&&!gameOver&&!fleeing)go('pause');else if(l)go(null);});
+document.addEventListener('mousemove',e=>{if(document.pointerLockElement===document.body&&!fleeing&&Math.abs(e.movementX)<150){const s=m(parseFloat($('sens').value||1),0.0021);yaw-=m(e.movementX,s);pitch=Math.max(-1.15,Math.min(1.15,pitch-m(e.movementY,s)));}});
+addEventListener('mousedown',e=>{if(document.pointerLockElement===document.body&&e.button===0&&!gameOver&&!fleeing&&stage===5)slashAtk();});
 addEventListener('resize',()=>{if(camera&&renderer){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);}});
-addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='KeyF'&&!gameOver&&flash&&stage<5){lightOn=!lightOn;flash.intensity=lightOn?4.8:0;}if(e.code==='KeyE'&&!gameOver){if(stage===5)slashAtk();else if(curTgt)curTgt.act();}});
+addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='KeyF'&&!gameOver&&!fleeing&&flash&&stage<5){lightOn=!lightOn;flash.intensity=lightOn?4.8:0;}if(e.code==='KeyE'&&!gameOver&&!fleeing){if(stage===5)slashAtk();else if(curTgt)curTgt.act();}});
 addEventListener('keyup',e=>keys[e.code]=false);
-function box(x,y,z,w,h,d,m,wFlag=true){const mesh=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);mesh.position.set(x,y,z);scene.add(mesh);if(wFlag)walls.push({minX:x-w/2-.35,maxX:x+w/2+.35,minZ:z-d/2-.35,maxZ:z+d/2+.35});return mesh;}
-function spawnGhost(){ghost=new THREE.Mesh(new THREE.PlaneGeometry(1.4,2.3),new THREE.MeshBasicMaterial({map:new THREE.TextureLoader().load('OIG2.jfif'),side:THREE.DoubleSide}));ghost.position.set(0,1.15,11.7);scene.add(ghost);}
+
+function box(x,y,z,w,h,d,mat,wf=true){const mesh=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);mesh.position.set(x,y,z);scene.add(mesh);if(wf)walls.push({minX:x-w/2-.35,maxX:x+w/2+.35,minZ:z-d/2-.35,maxZ:z+d/2+.35});return mesh;}
+const spawnGhost=()=>{ghost=make3DGhost(1.0);ghost.position.set(0,0,11.7);scene.add(ghost);};
 
 function buildCorridor(){
   while(scene.children.length>0)scene.remove(scene.children[0]);
-  walls=[];items=[];ghost=null;corner=false;scene.fog=new THREE.FogExp2(0x030202,0.11);
+  walls=new Array();items=new Array();ghost=null;corner=false;scene.fog=new THREE.FogExp2(0x030202,0.11);
   camera.position.set(0,1.62,10.2);yaw=pitch=fYaw=fPitch=0;
-  scene.add(new THREE.AmbientLight(0x22201c,0.4),camera,flash,fTgt);flash.target=fTgt;flash.intensity=lightOn?4.8:0;
+  scene.add(new THREE.AmbientLight(0x28241e,0.55),camera,flash,fTgt);flash.target=fTgt;flash.intensity=lightOn?4.8:0;
   box(6,-.1,2,22,.2,24,mats.floor,false);box(6,3.5,2,22,.2,24,mats.ceil,false);
   box(-1.8,.6,2,.25,1.2,20,mats.green);box(-1.8,2.35,2,.25,2.3,20,mats.wall);
   box(1.8,.6,4.8,.25,1.2,14.4,mats.green);box(1.8,2.35,4.8,.25,2.3,14.4,mats.wall);
   box(0,1.75,12,3.8,3.5,.3,mats.wall);box(6,.6,-7.2,16,1.2,.25,mats.green);box(6,2.35,-7.2,16,2.3,.25,mats.wall);
   box(8,.6,-2.4,12.4,1.2,.25,mats.green);box(8,2.35,-2.4,12.4,2.3,.25,mats.wall);box(14.2,1.75,-4.8,.3,3.5,5,mats.wall);
-  const c=new THREE.CatmullRomCurve3([new THREE.Vector3(-.2,.025,9.5),new THREE.Vector3(.35,.025,5.5),new THREE.Vector3(-.3,.025,1),new THREE.Vector3(.25,.025,-3.5),new THREE.Vector3(2.8,.025,-5.2),new THREE.Vector3(7.5,.025,-4.5),new THREE.Vector3(12.5,.025,-4.9)]);
+  const c=new THREE.CatmullRomCurve3(new Array(new THREE.Vector3(-.2,.025,9.5),new THREE.Vector3(.35,.025,5.5),new THREE.Vector3(-.3,.025,1),new THREE.Vector3(.25,.025,-3.5),new THREE.Vector3(2.8,.025,-5.2),new THREE.Vector3(7.5,.025,-4.5),new THREE.Vector3(12.5,.025,-4.9)));
   scene.add(new THREE.Mesh(new THREE.TubeGeometry(c,64,.024,8,false),mats.rope));
   return box(14,1.35,-4.8,.14,2.65,2.1,mats.wood,false);
 }
 
 function buildStage(){
   const door=buildCorridor();
-  if(stage===1){document.getElementById('hour').innerText="第一段走廊";say("沿草繩往前右轉，按 E 推開第一扇門。");items.push({mesh:door,label:"按 E 推開第一扇門",act:()=>{playSfx(sfxHit,.5);stage=2;buildStage();}});}
-  else if(stage===2){document.getElementById('hour').innerText="第二段走廊";say("前面是第二扇門……推開後死命往前跑，千萬別回頭！");items.push({mesh:door,label:"按 E 推開第二扇門（小心！）",act:()=>{sfxIntro.pause();playSfx(sfxHit,.85);playSfx(sfxChase,.95);stage=3;buildStage();}});}
-  else if(stage===3){document.getElementById('hour').innerText="第三段・亡命追逐！";say("她在身後追來了！！按住 W 衝向第三扇門，絕對別回頭！！");spawnGhost();items.push({mesh:door,label:"按 E 衝進第三扇門！！",act:()=>{playSfx(sfxHit,.6);stage=4;buildStage();}});}
+  if(stage===1){$('hour').innerText="第一段走廊";say("沿草繩往前右轉，按 E 推開第一扇門。");items.push({mesh:door,label:"按 E 推開第一扇門",act:()=>{playSfx(sfxHit,.5);stage=2;buildStage();}});}
+  else if(stage===2){$('hour').innerText="第二段走廊";say("前面是第二扇門……推開後死命往前跑，千萬別回頭！");items.push({mesh:door,label:"按 E 推開第二扇門（小心！）",act:()=>{sfxIntro.pause();playSfx(sfxHit,.85);playSfx(sfxChase,.95);stage=3;buildStage();ghostVoice("別跑……不然我殺了你！");}});}
+  else if(stage===3){$('hour').innerText="第三段・亡命追逐！";say("她在身後追來了！！按住 W 衝向第三扇門，絕對別回頭！！");spawnGhost();items.push({mesh:door,label:"按 E 衝進第三扇門！！",act:()=>{playSfx(sfxHit,.6);stage=4;buildStage();}});}
   else if(stage===4){
-    document.getElementById('hour').innerText="第四段・奪刀反擊！";say("轉角地板上插著短刀！快撿起刀衝去開第五扇門！！");spawnGhost();
+    $('hour').innerText="第四段・奪刀反擊！";say("轉角地板上插著短刀！快撿起刀衝去開第五扇門！！");spawnGhost();
     const fk=new THREE.Group();fk.add(new THREE.Mesh(new THREE.BoxGeometry(.06,.6,.14),mats.blade),new THREE.Mesh(new THREE.BoxGeometry(.14,.05,.25),mats.gold));
     fk.position.set(1.2,.35,-4.6);fk.rotation.set(.3,.5,.4);scene.add(fk);
-    items.push({mesh:fk,label:"按 E 拔起地板上的驅魔短刀！！",act:()=>{hasKnife=true;fk.visible=false;knife.visible=true;playSfx(sfxHit,.7);say("短刀到手了！！快衝去推開盡頭的第五扇門！！");}});
+    items.push({mesh:fk,label:"按 E 拔起地板上的驅魔短刀！！",act:()=>{hasKnife=true;fk.visible=false;knife.visible=true;playSfx(sfxHit,.7);ghostVoice("把刀放下！");say("短刀到手了！！快衝去推開盡頭的第五扇門！！");}});
     items.push({mesh:door,label:"按 E 推開第五扇門（決戰！）",act:()=>{if(!hasKnife)return say("不能空手進去！轉角地板上有短刀，快撿起來！");stage=5;buildArena();}});
   }
 }
 
 function buildArena(){
   while(scene.children.length>0)scene.remove(scene.children[0]);
-  walls=[];items=[];document.getElementById('vignette').style.display='none';document.getElementById('tint').style.background='rgba(180,0,0,0)';
-  document.getElementById('hour').innerText="第五段・格鬥台死鬥！";document.getElementById('goal').innerText="左鍵 / E 揮刀砍殺！";document.getElementById('hp-bars').style.display='flex';
-  say("全場探照燈開啟！現在可以自由轉身了！按【滑鼠左鍵】或【E】揮刀砍死她！");
-  scene.fog=null;scene.background=new THREE.Color(0xdbe4ee);flash.intensity=0;
-  scene.add(new THREE.HemisphereLight(0xffffff,0xe8e8e8,2.5));
-  [[-4,-4],[4,-4],[-4,4],[4,4]].forEach(p=>{const l=new THREE.PointLight(0xffffff,1.5,35);l.position.set(p[0],6.5,p[1]);scene.add(l);});
+  walls=new Array();items=new Array();$('vignette').style.display='none';$('tint').style.background='rgba(180,0,0,0)';
+  $('hour').innerText="第五段・格鬥台死鬥！";$('goal').innerText="左鍵 / E 揮刀砍殺！";$('hp-bars').style.display='flex';
+  say("全場探照燈開啟！按【滑鼠左鍵】或【E】揮刀砍死她！");ghostVoice("你是打不贏我的！");
+  scene.fog=null;scene.background=new THREE.Color(0xdbe4ee);flash.intensity=0;scene.add(new THREE.HemisphereLight(0xffffff,0xe8e8e8,2.5));
+  new Array(new Array(-4,-4),new Array(4,-4),new Array(-4,4),new Array(4,4)).forEach(p=>{const l=new THREE.PointLight(0xffffff,1.5,35);l.position.set(p[0],6.5,p[1]);scene.add(l);});
   camera.position.set(0,1.65,5.5);yaw=pitch=0;scene.add(camera);
   const bf=new THREE.MeshStandardMaterial({color:0x968573,roughness:.4}),bw=new THREE.MeshStandardMaterial({color:0xc2bdb5,roughness:.7});
-  box(0,-.2,0,14,.4,14,bf,false);box(0,1.2,-7.2,14.5,2.4,.4,bw,true);box(0,1.2,7.2,14.5,2.4,.4,bw,true);box(-7.2,1.2,0,.4,2.4,14.5,bw,true);box(7.2,1.2,0,.4,2.4,14.5,bw,true);
-  [[-6.5,-6.5],[6.5,-6.5],[-6.5,6.5],[6.5,6.5]].forEach(p=>box(p[0],1.3,p[1],.35,2.6,.35,mats.gold,false));
-  [0.6,1.1,1.6].forEach(h=>{box(0,h,-6.5,13,.05,.05,mats.rope,false);box(0,h,6.5,13,.05,.05,mats.rope,false);box(-6.5,h,0,.05,.05,13,mats.rope,false);box(6.5,h,0,.05,.05,13,mats.rope,false);});
-  ghost=new THREE.Mesh(new THREE.PlaneGeometry(1.6,2.5),new THREE.MeshBasicMaterial({map:new THREE.TextureLoader().load('OIG2.jfif'),side:THREE.DoubleSide}));
-  ghost.position.set(0,1.25,-4.5);scene.add(ghost);
+  box(0,-.2,0,14,.4,14,bf,false);box(0,1.2,-7.2,14.5,2.4,.4,bw);box(0,1.2,7.2,14.5,2.4,.4,bw);box(-7.2,1.2,0,.4,2.4,14.5,bw);box(7.2,1.2,0,.4,2.4,14.5,bw);
+  new Array(new Array(-6.5,-6.5),new Array(6.5,-6.5),new Array(-6.5,6.5),new Array(6.5,6.5)).forEach(p=>box(p[0],1.3,p[1],.35,2.6,.35,mats.gold,false));
+  new Array(0.6,1.1,1.6).forEach(h=>{box(0,h,-6.5,13,.05,.05,mats.rope,false);box(0,h,6.5,13,.05,.05,mats.rope,false);box(-6.5,h,0,.05,.05,13,mats.rope,false);box(6.5,h,0,.05,.05,13,mats.rope,false);});
+  ghost=make3DGhost(1.1);ghost.position.set(0,0,-4.5);scene.add(ghost);
+}
+function startFlee(){
+  fleeing=true;fleeTime=0;sfxChase.pause();$('hp-bars').style.display='none';$('act').innerText='';
+  playScream();setTimeout(()=>ghostVoice("我還會再來找你的！"),1200);
+  say("「啊——！！我還會再來找你的！」她打開了空間黑洞逃走了！");
+  portal=new THREE.Group();
+  portal.add(new THREE.Mesh(new THREE.CircleGeometry(1.5,32),new THREE.MeshBasicMaterial({color:0x020005,side:THREE.DoubleSide})),new THREE.Mesh(new THREE.RingGeometry(1.45,1.85,32),new THREE.MeshBasicMaterial({color:0x7b1fa2,side:THREE.DoubleSide})),new THREE.Mesh(new THREE.RingGeometry(1.85,2.15,32),new THREE.MeshBasicMaterial({color:0xd500f9,side:THREE.DoubleSide})));
+  portal.position.set(0,1.65,-6.7);portal.scale.set(.01,.01,.01);scene.add(portal);
 }
 
 function slashAtk(){
-  if(atkCD>0||gameOver)return;atkCD=24;slash=1;playSfx(sfxHit,.45);
+  if(atkCD>0||gameOver||fleeing)return;atkCD=24;slash=1;playSfx(sfxHit,.45);
   if(ghost){
     const d=ghost.position.distanceTo(camera.position),toG=new THREE.Vector3().subVectors(ghost.position,camera.position);toG.y=0;toG.normalize();const lk=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw)).normalize();
     if(d<3.5&&toG.dot(lk)>.4){
-      gHP=Math.max(0,gHP-20);document.getElementById('g-txt').innerText=`怨靈血量：${gHP}`;document.getElementById('g-bar').style.width=`${gHP}%`;
-      ghost.position.addScaledVector(toG,2.0);ghost.position.x=Math.max(-6,Math.min(6,ghost.position.x));ghost.position.z=Math.max(-6,Math.min(6,ghost.position.z));ghost.position.y=1.25;
-      ghost.material.color.setHex(0xff3333);setTimeout(()=>{if(ghost)ghost.material.color.setHex(0xffffff);},180);
-      if(gHP<=0){gameOver=true;sfxChase.pause();document.exitPointerLock();document.getElementById('hud').style.display='none';playSfx(sfxHit,1);go('end');document.getElementById('eh').innerText="【斬妖除魔・大獲全勝！】";document.getElementById('et').innerText=`太猛了 ${pName}！你在格鬥台上親手斬殺了怨靈！`;}
+      gHP=Math.max(0,gHP-20);$('g-txt').innerText="怨靈血量："+gHP;$('g-bar').style.width=gHP+"%";
+      ghost.position.addScaledVector(toG,2.0);ghost.position.x=Math.max(-6,Math.min(6,ghost.position.x));ghost.position.z=Math.max(-6,Math.min(6,ghost.position.z));ghost.position.y=0;
+      flashRed(true);setTimeout(()=>flashRed(false),180);if(gHP<=0)startFlee();
     }
   }
 }
 
 function killPlayer(){
-  if(gameOver)return;gameOver=true;sfxIntro.pause();sfxChase.pause();document.exitPointerLock();document.getElementById('hud').style.display='none';document.getElementById('tint').style.background='rgba(180,0,0,0)';
-  const txt="你跑太慢了 跑快點吧小子!",js=document.getElementById('jumpscare');document.getElementById('scare-msg').innerText=txt;js.style.display='flex';playSfx(sfxHit,1);speak(txt);
-  if(!document.getElementById('calm').checked){let c=0;const iv=setInterval(()=>{js.style.background=c++%2===0?'#800':'#000';if(c>12)clearInterval(iv);},70);}
-  setTimeout(()=>{js.style.display='none';go('end');document.getElementById('eh').innerText="【你死了】";document.getElementById('et').innerText=txt;},2400);
+  if(gameOver)return;gameOver=true;sfxIntro.pause();sfxChase.pause();document.exitPointerLock();$('hud').style.display='none';$('tint').style.background='rgba(180,0,0,0)';
+  const txt="你跑太慢了 跑快點吧小子!",js=$('jumpscare');$('scare-msg').innerText=txt;js.style.display='flex';playSfx(sfxHit,1);speak(txt);
+  if(!$('calm').checked){let c=0;const iv=setInterval(()=>{js.style.background=c++%2===0?'#800':'#000';if(c>12)clearInterval(iv);},70);}
+  setTimeout(()=>{js.style.display='none';go('end');$('eh').innerText="【你死了】";$('et').innerText=txt;},2400);
 }
 
 function animate(now){
   if(gameOver)return;requestAnimationFrame(animate);
   const dt=Math.min((now-lastT)/16.67,2.5);lastT=now;
+  if(fleeing){
+    fleeTime+=dt/60;camera.position.lerp(new THREE.Vector3(0,2.1,5.2),m(0.04,dt));camera.lookAt(0,1.4,-6.5);
+    if(portal){portal.rotation.z+=m(0.08,dt);const s=fleeTime<1.5?Math.min(1,fleeTime/1.5):(fleeTime>8.2?Math.max(.01,(10-fleeTime)/1.8):1);portal.scale.set(s,s,s);}
+    if(ghost&&ghost.visible){
+      if(fleeTime<1.6){ghost.lookAt(camera.position.x,0,camera.position.z);ghost.position.x=m(Math.sin(m(fleeTime,35)),0.08);}
+      else{
+        const hp=new THREE.Vector3(0,0,-6.7),dir=new THREE.Vector3().subVectors(hp,ghost.position),dist=dir.length();
+        if(dist>.35){dir.normalize();ghost.position.addScaledVector(dir,m(0.024,dt));ghost.lookAt(hp.x,0,hp.z);ghost.userData.aL.rotation.x=-.5+m(Math.sin(m(fleeTime,14)),0.6);ghost.userData.aR.rotation.x=-.5-m(Math.sin(m(fleeTime,14)),0.6);ghost.position.y=m(Math.abs(Math.sin(m(fleeTime,14))),0.06);}
+        if(dist<2){const sk=Math.max(.01,m(dist/2,1.1));ghost.scale.set(sk,sk,sk);ghost.rotation.z+=m(0.15,dt);}
+        if(dist<=.4||fleeTime>=8.2)ghost.visible=false;
+      }
+    }
+    if(fleeTime>=10){gameOver=true;document.exitPointerLock();$('hud').style.display='none';go('end');$('eh').innerText="【擊退怨靈・逃過一劫？】";$('et').innerText="太猛了 "+pName+"！你親手擊傷了她，逼得她尖叫逃進黑洞……但她留下的那句「我還會再來找你的！」還在走廊迴盪……";}
+    renderer.render(scene,camera);return;
+  }
   camera.rotation.order='YXZ';camera.rotation.y=yaw;camera.rotation.x=pitch;
-  if(atkCD>0)atkCD-=dt;if(hitCD>0)hitCD-=dt;
-  if(slash>0){slash=Math.max(0,slash-.09*dt);knife.rotation.x=.35-Math.sin(slash*Math.PI)*1.4;knife.position.z=-.48-Math.sin(slash*Math.PI)*.25;}
+  if(atkCD>0)atkCD-=dt;if(hitCD>0)hitCD-=dt;if(voiceCD>0)voiceCD-=dt;
+  if(slash>0){slash=Math.max(0,slash-m(0.09,dt));knife.rotation.x=.35-m(Math.sin(m(slash,Math.PI)),1.4);knife.position.z=-.48-m(Math.sin(m(slash,Math.PI)),0.25);}
   if((stage===3||stage===4)&&Math.abs(Math.sin(yaw/2))>.95)return killPlayer();
-  const spd=(stage>=3?.088:.075)*dt,fw=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw)),rt=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));
+  const spd=m(stage>=3?.088:.075,dt),fw=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw)),rt=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));
   let nx=camera.position.x,nz=camera.position.z,mv=false;
-  if(keys['KeyW']){nx+=fw.x*spd;nz+=fw.z*spd;mv=true;}if(keys['KeyS']){nx-=fw.x*spd;nz-=fw.z*spd;mv=true;}
-  if(keys['KeyA']){nx-=rt.x*spd;nz-=rt.z*spd;mv=true;}if(keys['KeyD']){nx+=rt.x*spd;nz+=rt.z*spd;mv=true;}
+  if(keys['KeyW']){nx+=m(fw.x,spd);nz+=m(fw.z,spd);mv=true;}if(keys['KeyS']){nx-=m(fw.x,spd);nz-=m(fw.z,spd);mv=true;}
+  if(keys['KeyA']){nx-=m(rt.x,spd);nz-=m(rt.z,spd);mv=true;}if(keys['KeyD']){nx+=m(rt.x,spd);nz+=m(rt.z,spd);mv=true;}
   if(!walls.some(w=>nx>w.minX&&nx<w.maxX&&nz>w.minZ&&nz<w.maxZ)){camera.position.x=nx;camera.position.z=nz;}
-  if(mv){bob+=.16*dt;camera.position.y=1.62+Math.sin(bob)*.045;}else camera.position.y+=(1.62-camera.position.y)*.1;
-  if(stage<5){fYaw+=(yaw-fYaw)*.18*dt;fPitch+=(pitch-fPitch)*.18*dt;flash.position.set(camera.position.x+Math.cos(yaw)*.16,camera.position.y-.18,camera.position.z-Math.sin(yaw)*.16);fTgt.position.set(flash.position.x-Math.sin(fYaw)*Math.cos(fPitch)*5,flash.position.y+Math.sin(fPitch)*5,flash.position.z-Math.cos(fYaw)*Math.cos(fPitch)*5);}
+  if(mv){bob+=m(0.16,dt);camera.position.y=1.62+m(Math.sin(bob),0.045);}else camera.position.y+=m(1.62-camera.position.y,0.1);
+  if(stage<5){fYaw+=m(m(yaw-fYaw,0.18),dt);fPitch+=m(m(pitch-fPitch,0.18),dt);flash.position.set(camera.position.x+m(Math.cos(yaw),0.16),camera.position.y-.18,camera.position.z-m(Math.sin(yaw),0.16));fTgt.position.set(flash.position.x-m(m(Math.sin(fYaw),Math.cos(fPitch)),5),flash.position.y+m(Math.sin(fPitch),5),flash.position.z-m(m(Math.cos(fYaw),Math.cos(fPitch)),5));}
   if((stage===3||stage===4)&&ghost){
-    const tp=corner?camera.position:new THREE.Vector3(0,1.15,-4.8);if(!corner&&ghost.position.z<=-4.6)corner=true;
-    const d=new THREE.Vector3().subVectors(tp,ghost.position);d.y=0;d.normalize();const gs=(stage===4?.074:.078)*dt;
-    ghost.position.x+=d.x*gs;ghost.position.z+=d.z*gs;ghost.lookAt(camera.position.x,1.15,camera.position.z);
-    const dist=ghost.position.distanceTo(camera.position);document.getElementById('tint').style.background=dist<7?`rgba(180,0,0,${Math.min(.55,(7-dist)/11)})`:'rgba(180,0,0,0)';
+    if(voiceCD<=0){ghostVoice("別跑……不然我殺了你！",false);voiceCD=320;}
+    const tp=corner?camera.position:new THREE.Vector3(0,0,-4.8);if(!corner&&ghost.position.z<=-4.6)corner=true;
+    const d=new THREE.Vector3().subVectors(tp,ghost.position);d.y=0;d.normalize();const gs=m(stage===4?.074:.078,dt);
+    ghost.position.x+=m(d.x,gs);ghost.position.z+=m(d.z,gs);ghost.lookAt(camera.position.x,0,camera.position.z);
+    ghost.userData.aL.rotation.x=-.9+m(Math.sin(m(now,0.015)),0.35);ghost.userData.aR.rotation.x=-.9-m(Math.sin(m(now,0.015)),0.35);ghost.position.y=m(Math.abs(Math.sin(m(now,0.015))),0.05);
+    const dist=ghost.position.distanceTo(camera.position);$('tint').style.background=dist<7?"rgba(180,0,0,"+Math.min(.55,(7-dist)/11)+")":'rgba(180,0,0,0)';
     if(dist<1.35)return killPlayer();
   }
   if(stage===5&&ghost){
     const d=new THREE.Vector3().subVectors(camera.position,ghost.position);d.y=0;d.normalize();
-    ghost.position.x+=d.x*.052*dt;ghost.position.z+=d.z*.052*dt;ghost.lookAt(camera.position.x,1.25,camera.position.z);
+    ghost.position.x+=m(m(d.x,0.052),dt);ghost.position.z+=m(m(d.z,0.052),dt);ghost.lookAt(camera.position.x,0,camera.position.z);
+    ghost.userData.aL.rotation.x=-.9+m(Math.sin(m(now,0.012)),0.4);ghost.userData.aR.rotation.x=-.9-m(Math.sin(m(now,0.012)),0.4);ghost.position.y=m(Math.abs(Math.sin(m(now,0.012))),0.04);
     if(ghost.position.distanceTo(camera.position)<1.5&&hitCD<=0){
-      hitCD=45;pHP=Math.max(0,pHP-25);document.getElementById('p-txt').innerText=`你的血量：${pHP}`;document.getElementById('p-bar').style.width=`${pHP}%`;playSfx(sfxHit,.65);
-      document.getElementById('tint').style.background='rgba(200,0,0,.45)';setTimeout(()=>document.getElementById('tint').style.background='rgba(180,0,0,0)',200);
-      if(pHP<=0)return killPlayer();
+      hitCD=45;pHP=Math.max(0,pHP-25);$('p-txt').innerText="你的血量："+pHP;$('p-bar').style.width=pHP+"%";playSfx(sfxHit,.65);
+      ghostVoice("去死吧！");$('tint').style.background='rgba(200,0,0,.45)';setTimeout(()=>$('tint').style.background='rgba(180,0,0,0)',200);if(pHP<=0)return killPlayer();
     }
   }
-  curTgt=null;document.getElementById('act').innerText="";
-  for(let it of items){if(it.mesh.visible&&camera.position.distanceTo(it.mesh.position)<2.6){curTgt=it;document.getElementById('act').innerText=it.label;break;}}
+  curTgt=null;$('act').innerText="";
+  for(let it of items){if(it.mesh.visible&&camera.position.distanceTo(it.mesh.position)<2.6){curTgt=it;$('act').innerText=it.label;break;}}
   renderer.render(scene,camera);
 }
 </script>
